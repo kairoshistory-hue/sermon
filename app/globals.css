@@ -243,3 +243,18 @@ a.eyebrow{display:inline-block}
   .cover,.toc{break-after:page}.chap{break-before:page}
   .toc .pn,.toc .dots{display:none}
 }
+
+/* 폰에서 오타 수정 */
+.editbtn{display:block;margin:28px auto 8px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--mut);font-size:.85rem}
+.edit-pw{display:flex;gap:8px}
+.edit-pw input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:1.1rem;background:var(--bg);color:inherit}
+.edit-pw button,.edit-save{padding:12px 18px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600;font-size:1rem}
+.edit-save{width:100%;margin-top:10px}
+.edit-pw button:disabled,.edit-save:disabled{opacity:.5}
+.edit-tabs{display:flex;gap:6px;margin-bottom:10px}
+.edit-tabs button{flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+.edit-tabs .on{background:var(--soft);font-weight:700}
+.edit-area{width:100%;height:52vh;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;line-height:1.6;background:var(--bg);color:inherit;resize:vertical}
+.edit-hint{margin:6px 0 0;font-size:.78rem;color:var(--mut)}
+.edit-msg{margin:10px 0 0;font-size:.9rem}
+@media print{.editbtn{display:none}}
