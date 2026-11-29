@@ -8,6 +8,7 @@ import SermonNav from "@/components/SermonNav";
 import PassageButton from "@/components/PassageButton";
 import SermonReader from "@/components/SermonReader";
 import OfflineChip from "@/components/OfflineChip";
+import EditSermon from "@/components/EditSermon";
 
 export function generateStaticParams() { return getAllSermons().map((s) => ({ slug: s.slug })); }
 
@@ -31,6 +32,7 @@ export default function SermonPage({ params }: { params: { slug: string } }) {
       </header>
       <SermonReader content={s.content} summary={readSummary(s.slug)} passage={s.passage} title={s.title} />
       <SermonNav prev={prev} next={next} />
+      <EditSermon slug={s.slug} content={s.content} summary={readSummary(s.slug)} />
     </article>
   );
 }
