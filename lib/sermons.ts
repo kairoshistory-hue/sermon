@@ -22,7 +22,7 @@ export function getAllSermons(): Sermon[] {
   if (!fs.existsSync(DIR)) return [];
   return fs
     .readdirSync(DIR)
-    .filter((f) => f.endsWith(".md") && !f.endsWith(".summary.md"))
+    .filter((f) => f.endsWith(".md") && !f.endsWith(".summary.md") && !f.endsWith(".en.md"))
     .map((f) => readSermon(f.replace(/\.md$/, "")))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
@@ -47,4 +47,14 @@ export function readSermon(slug: string): Sermon {
 export function readSummary(slug: string): string | undefined {
   const f = path.join(DIR, `${slug}.summary.md`);
   return fs.existsSync(f) ? fs.readFileSync(f, "utf8") : undefined;
+}
+
+// 영어판: <slug>.en.md (머리말에 title) + <slug>.en.summary.md
+export type English = { title: string; content: string; summary?: string };
+export function readEnglish(slug: string): English | undefined {
+  const f = path.join(DIR, `${slug}.en.md`);
+  if (!fs.existsSync(f)) return undefined;
+  const { data, content } = matter(fs.readFileSync(f, "utf8"));
+  const sf = path.join(DIR, `${slug}.en.summary.md`);
+  return { title: String(data.title ?? ""), content, summary: fs.existsSync(sf) ? fs.readFileSync(sf, "utf8") : undefined };
 }
