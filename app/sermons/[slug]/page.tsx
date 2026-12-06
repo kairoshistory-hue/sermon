@@ -28,7 +28,7 @@ export default function SermonPage({ params }: { params: { slug: string } }) {
         <p className="meta">{[churchOf(s.preacher, s.church)?.name, s.preacher ? `${cleanPreacher(s.preacher)} 목사` : "", s.service, s.date].filter(Boolean).join(" · ")}</p>
         <OfflineChip slug={s.slug} passage={s.passage} />
         <SermonNav prev={prev} next={next} compact />
-        <span className="hero-links">{s.youtube && <a className="yt" href={s.youtube} target="_blank" rel="noreferrer">▶ 유튜브에서 보기</a>}<Link className="yt" href={`/sermons/${s.slug}/pdf`}>📄 PDF · 전도용 노트</Link></span>
+        <span className="hero-links">{s.youtube && <a className="yt" href={s.youtube} target="_blank" rel="noreferrer">▶ 유튜브에서 보기</a>}<Link className="yt" href={`/sermons/${s.slug}/pdf`}>📄 PDF 카톡 보내기</Link></span>
       </header>
       <SermonLang ko={{ title: s.title, content: s.content, summary: readSummary(s.slug) }} en={readEnglish(s.slug)} passage={s.passage} />
       <SermonNav prev={prev} next={next} />

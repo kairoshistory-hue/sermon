@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+// /api/pdf?path=/sermons/<slug>/pdf&mode=summary&lang=en
+// 인쇄용 화면을 서버의 크롬으로 열어 진짜 PDF 파일로 돌려줍니다 (카톡 보내기용).
+export async function GET(req: Request) {
+  const u = new URL(req.url);
+  const path = u.searchParams.get("path") || "";
+  if (!/^\/(sermons\/[\w-]+|church\/[\w-]+\/[^/?#]+)\/pdf$/.test(path)) return NextResponse.json({ error: "잘못된 주소" }, { status: 400 });
+  const mode = u.searchParams.get("mode") === "summary" ? "summary" : "full";
+  const lang = u.searchParams.get("lang") === "en" ? "en" : "ko";
+  const name = (u.searchParams.get("name") || "sermon").replace(/[\\/:*?"<>|]/g, "").slice(0, 80) || "sermon";
+
+  let browser: any;
+  try {
+    const puppeteer = (await import("puppeteer-core")).default;
+    if (process.env.VERCEL) {
+      const chromium = (await import("@sparticuz/chromium")).default;
+      browser = await puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true, defaultViewport: { width: 900, height: 1200 } });
+    } else {
+      browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
+    }
+    const page = await browser.newPage();
+    await page.goto(`${u.origin}${path}?mode=${mode}&lang=${lang}`, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.evaluate(() => (document as any).fonts?.ready);
+    await new Promise((r) => setTimeout(r, 400));
+    await page.emulateMediaType("print");
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    return new NextResponse(Buffer.from(pdf), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="sermon.pdf"; filename*=UTF-8''${encodeURIComponent(name)}.pdf`,
+        "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+      },
+    });
+  } catch (e: any) {
+    return NextResponse.json({ error: "PDF를 만들지 못했습니다.", detail: String(e?.message || e).slice(0, 300) }, { status: 500 });
+  } finally {
+    try { await browser?.close(); } catch {}
+  }
+}

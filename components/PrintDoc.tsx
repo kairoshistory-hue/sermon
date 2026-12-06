@@ -112,6 +112,37 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref
     if (q.get("mode") === "summary") setFull(false);
   }, [hasEn]);
   const t = L[lang];
+  // ── 카톡 보내기: 서버에서 PDF 파일을 만들어 휴대폰 공유창(카카오톡)으로 보냅니다 ──
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => { setFile(null); setMsg(""); }, [lang, full]);
+  const fileName = () => (document.title.replace(/ - Yongin Onnuri Church Sermon$/, "") || "설교").replace(/[\\/:*?"<>|]/g, "");
+  const share = async (f: File) => {
+    const nav = navigator as any;
+    if (nav.canShare && nav.canShare({ files: [f] })) {
+      try { await nav.share({ files: [f], title: f.name }); setMsg(""); return true; }
+      catch (e: any) { if (e?.name === "AbortError") return true; throw e; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setMsg("PDF 파일을 내려받았습니다. 카카오톡 대화방에서 ＋ → 파일로 보내 주세요. (PC는 카톡 창에 끌어다 놓으면 됩니다)");
+    return true;
+  };
+  const kakao = async () => {
+    if (file) { try { await share(file); } catch { setMsg("공유창을 열지 못했습니다. 다시 한 번 눌러 주세요."); } return; }
+    setBusy(true); setMsg("PDF를 만드는 중입니다… (처음에는 10~20초쯤 걸릴 수 있습니다)");
+    try {
+      const name = fileName();
+      const r = await fetch(`/api/pdf?path=${encodeURIComponent(location.pathname.replace(/\/$/, ""))}&mode=${full ? "full" : "summary"}&lang=${lang}&name=${encodeURIComponent(name)}`);
+      if (!r.ok) throw new Error(String(r.status));
+      const f = new File([await r.blob()], `${name}.pdf`, { type: "application/pdf" });
+      setFile(f);
+      try { await share(f); }
+      catch { setMsg("PDF가 준비됐습니다. 아래 노란 버튼을 한 번 더 누르면 카카오톡으로 보낼 수 있습니다."); }
+    } catch {
+      setMsg("PDF를 자동으로 만들지 못했습니다. ‘PDF로 저장’으로 저장한 뒤 카카오톡에서 ＋ → 파일로 보내 주세요.");
+    } finally { setBusy(false); }
+  };
   const title = book ? (lang === "en" ? book.titleEn || book.title : book.title) : "";
   useEffect(() => {
     const b = items[0];
@@ -133,8 +164,10 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref
           <button className={full ? "on" : ""} onClick={() => setFull(true)}>요약+전문</button>
           <button className={!full ? "on" : ""} onClick={() => setFull(false)}>요약만</button>
         </span>
+        <button className="pd-kakao" onClick={kakao} disabled={busy}>{busy ? "PDF 만드는 중…" : file ? "💬 카톡으로 보내기 (준비 완료)" : "💬 PDF 카톡 보내기"}</button>
         <button className="pd-print" onClick={() => window.print()}>📄 PDF로 저장</button>
-        <p className="pd-tip">PDF로 저장: 버튼을 누른 뒤 <b>대상/프린터</b>를 <b>“PDF로 저장”</b>으로 고르세요. 아이폰은 인쇄 화면에서 <b>공유(⬆︎) → 파일에 저장</b>하면 PDF가 됩니다. 저장한 PDF를 카톡·문자로 보내실 수 있습니다.</p>
+        {msg && <p className="pd-msg">{msg}</p>}
+        <p className="pd-tip"><b>카톡 보내기</b>: 노란 버튼을 누르면 PDF가 만들어지고 휴대폰 공유창이 열립니다. 거기서 카카오톡을 고르세요. PDF로 저장: 버튼을 누른 뒤 <b>대상/프린터</b>를 <b>“PDF로 저장”</b>으로 고르세요. 아이폰은 인쇄 화면에서 <b>공유(⬆︎) → 파일에 저장</b>하면 PDF가 됩니다. 저장한 PDF를 카톡·문자로 보내실 수 있습니다.</p>
       </div>
 
       <div className={`pd-paper${full ? "" : " pd-compact"}`}>
