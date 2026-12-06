@@ -266,3 +266,102 @@ a.eyebrow{display:inline-block}
 .en-title{margin:12px 0 0;text-align:center;font-size:1.25rem;line-height:1.35}
 @media print{.langsw{display:none}}
 div[lang="en"] p, div[lang="en"] li, div[lang="en"] blockquote{letter-spacing:normal;word-break:normal;hyphens:auto}
+
+/* ── PDF · 전도용 설교 노트 ── */
+.hero-links{display:flex;flex-wrap:wrap;gap:8px}
+.pdfbtn{background:linear-gradient(135deg,#3f7cc0,#5aa0dc)}
+.pd-root{--pa:#2f6fb5;--pl:#5aa0dc;--pg:#8d939c;color:#222}
+.pd-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin:0 -4px 14px;background:rgba(244,246,250,.95);backdrop-filter:blur(8px);border-bottom:1px solid #e3e7ee}
+.pd-bar a{font-size:.88rem;color:#555}
+.pd-seg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:#e6eaf1}
+.pd-seg button{border:0;background:transparent;padding:6px 12px;border-radius:99px;font-size:.82rem;font-weight:600;color:#667}
+.pd-seg .on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pd-print{margin-left:auto;border:0;border-radius:99px;padding:9px 16px;background:var(--pa);color:#fff;font-weight:700}
+.pd-tip{flex-basis:100%;margin:2px 0 0;font-size:.76rem;color:#667;line-height:1.5}
+.pd-paper{background:#fff;max-width:820px;margin:0 auto;padding:28px 26px;box-shadow:0 4px 24px rgba(20,30,60,.08);border-radius:6px}
+.pd-band{display:flex;align-items:center;gap:16px;padding:18px 22px;background:var(--pg);color:#fff}
+.pd-band img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:10px;padding:5px}
+.pd-band b{display:block;font-size:1.7rem;letter-spacing:.02em;line-height:1.15}
+.pd-band b small{font-size:.8rem;font-weight:600;letter-spacing:.12em;opacity:.85;margin-left:6px}
+.pd-band span{display:block;margin-top:4px;font-size:.88rem;opacity:.95}
+.pd-stripe{height:12px;background:var(--pl)}
+.pd-title{margin:18px 0 6px;text-align:center;color:var(--pa);font-size:1.6rem;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+.pd-key{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #cfd5de;text-align:center;font-size:.8rem;color:#444}
+.pd-key i{font-style:normal;color:#aab;margin:0 4px}
+.pd-cols{columns:2;column-gap:26px;column-rule:1px solid #dde2ea;font-size:.86rem;line-height:1.65;text-align:justify;word-break:keep-all}
+.pd-cols[lang="en"],[lang="en"] .pd-cols{word-break:normal;hyphens:auto}
+.pd-sec{margin:4px 0 8px;font-size:.92rem;font-weight:800;letter-spacing:.04em;color:#555;break-after:avoid}
+.pd-sec::before{content:"▶";color:var(--pg);font-size:.72em;margin-right:6px;vertical-align:1px}
+.pd-cols p{margin:0 0 .75em}
+.pd-h{margin:1em 0 .35em;color:var(--pa);font-size:.95rem;font-weight:700;break-after:avoid}
+.pd-sum ul{list-style:none;margin:0 0 .6em;padding:0}
+.pd-sum li{position:relative;padding-left:14px;margin:0 0 .45em}
+.pd-sum li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--pl)}
+.pd-sum li p{margin:0}
+.pd-sum{margin-bottom:10px}
+.pd-body blockquote{margin:.4em 0 .9em;padding:0 0 0 12px;border-left:3px solid var(--pl);color:#333}
+.pd-body blockquote p{margin:0 0 .4em}
+.pd-contact{margin-top:18px;break-inside:avoid}
+.pd-invite{margin:0;padding:12px 18px;background:var(--pl);color:#fff;text-align:center;font-size:.86rem;line-height:1.6;font-weight:600}
+.pd-cinfo{display:flex;align-items:center;gap:16px;padding:14px 6px 8px}
+.pd-clogo{width:56px;height:56px;object-fit:contain}
+.pd-caddr{flex:1;display:flex;flex-direction:column;gap:2px;font-size:.8rem;color:#333;padding-left:14px;border-left:1px solid #ccd}
+.pd-caddr b{font-size:.98rem;color:#1f2f5c}
+.pd-url{color:var(--pa);font-weight:700}
+.pd-qrs{display:flex;gap:12px}
+.pd-qrs figure{margin:0;text-align:center;width:78px}
+.pd-qrs svg{width:70px;height:70px;display:block;margin:0 auto}
+.pd-qrs figcaption{font-size:.62rem;color:#666;margin-top:3px;line-height:1.25}
+.pd-share{margin:4px 0 0;text-align:center;font-size:.68rem;color:#888}
+.pd-cover{text-align:center;padding:60px 20px 40px}
+.pd-cover img{width:110px;height:110px;object-fit:contain}
+.pd-cover-brand{margin:14px 0 18px;font-weight:700;letter-spacing:.08em;color:var(--pg)}
+.pd-cover h1{margin:34px 0 18px;font-size:2.4rem;color:var(--pa);font-weight:800}
+.pd-cover-sub{margin:6px 0;color:#444}
+.pd-toc h2{color:var(--pa);font-size:1.3rem;border-bottom:2px solid var(--pl);padding-bottom:8px}
+.pd-toc ol{padding-left:1.4em}
+.pd-toc li{margin:0 0 12px}
+.pd-toc li b{display:block}
+.pd-toc li span{font-size:.82rem;color:#666}
+.pd-note+.pd-note{margin-top:40px;padding-top:30px;border-top:1px dashed #ccd}
+.pd-endpage{padding-top:40px}
+.pd-contact.big .pd-invite{font-size:1rem;padding:20px}
+.pd-contact.big .pd-qrs svg{width:96px;height:96px}
+.pd-contact.big .pd-qrs figure{width:104px}
+@media (max-width:640px){
+  .pd-paper{padding:16px 12px}
+  .pd-cols{columns:1}
+  .pd-band b{font-size:1.3rem}
+  .pd-title{font-size:1.3rem}
+  .pd-cinfo{flex-wrap:wrap}
+}
+@page{size:A4;margin:13mm 13mm 15mm;@bottom-center{content:"Yongin Onnuri Church Sermon  ·  " counter(page);font-size:7.5pt;color:#9aa}}
+@media print{
+  .pd-bar{display:none!important}
+  .pd-paper{box-shadow:none;max-width:none;padding:0;border-radius:0}
+  .pd-root{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pd-cols{columns:2!important;font-size:9.6pt}
+  .pd-break{break-before:page}
+  .pd-note+.pd-note{margin-top:0;padding-top:0;border-top:0}
+  .pd-cover{padding-top:120px;min-height:250mm}
+  .pd-band,.pd-stripe,.pd-invite,.pd-sum li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tabbar,.appbar{display:none!important}
+}
+@media print{
+  .pd-compact .pd-cols{font-size:8.8pt;line-height:1.5}
+  .pd-compact .pd-band{padding:12px 18px}
+  .pd-compact .pd-title{margin-top:12px;font-size:1.4rem}
+  .pd-compact .pd-contact{margin-top:10px}
+  .pd-compact .pd-invite{padding:8px 14px}
+  .pd-compact .pd-cinfo{padding:8px 4px 4px}
+  .pd-compact .pd-qrs svg{width:60px;height:60px}
+}
+.pd-contact{border-top:3px solid var(--pl);padding-top:4px}
+.pd-notes{margin-top:26px;padding-top:18px;border-top:2px solid var(--pl)}
+.pd-notes-h{margin:0 0 14px;padding:10px 16px;background:var(--pg);color:#fff;font-size:1.15rem;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pd-notes-h small{font-size:.7rem;letter-spacing:.12em;opacity:.85}
+.pd-notes-h span{margin-left:auto;font-size:.8rem;font-weight:500;opacity:.95}
+@media print{
+  .pd-notes{break-before:page;margin-top:0;padding-top:0;border-top:0}
+  .pd-notes-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

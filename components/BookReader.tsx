@@ -81,7 +81,7 @@ export default function BookReader({ title, church, chapters, backHref }: { titl
           <button onClick={() => setFs((s) => Math.max(14, s - 1))} aria-label="글자 작게">가−</button>
           <button onClick={() => setFs((s) => Math.min(26, s + 1))} aria-label="글자 크게">가+</button>
           <button className={withSum ? "on" : ""} onClick={() => setWithSum((v) => !v)}>요약</button>
-          <button onClick={() => window.print()} aria-label="PDF로 저장">PDF</button>
+          <Link href={`${backHref}/pdf`} aria-label="PDF로 저장">PDF</Link>
         </span>
       </header>
 

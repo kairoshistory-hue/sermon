@@ -1,0 +1,171 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+
+export type Body = { title: string; content: string; summary?: string };
+export type Item = {
+  slug: string; passage?: string; passageEn?: string; date: string;
+  series?: string; seriesEn?: string; preacher?: string; preacherEn?: string;
+  church?: string; churchEn?: string; service?: string; serviceEn?: string;
+  ko: Body; en?: Body;
+};
+type Contact = { name: string; nameEn: string; address: string; addressEn: string; tel: string; fax: string; web: string };
+
+const L = {
+  ko: { notes: "설교 노트", from: "From Yongin Onnuri Church Sermon", key: "본문", summary: "요약", sermon: "설교 말씀", response: "오늘의 적용", contents: "목차",
+    invite: "이 말씀이 당신에게 위로와 소망이 되기를 바랍니다. 언제든 용인온누리교회로 오십시오. 함께 예배하며 하나님을 만나기를 기다립니다.",
+    web: "교회 홈페이지", online: "이 설교 온라인으로 읽기", share: "이 설교 노트는 개인 묵상과 전도를 위해 자유롭게 나누실 수 있습니다." },
+  en: { notes: "SERMON NOTES", from: "From Yongin Onnuri Church Sermon", key: "KEY PASSAGE", summary: "SUMMARY", sermon: "SERMON", response: "RESPONSE", contents: "CONTENTS",
+    invite: "We hope this message brings you comfort and hope. You are always welcome at Yongin Onnuri Church. We look forward to worshiping and meeting God together with you.",
+    web: "Church website", online: "Read this sermon online", share: "You are free to share these sermon notes for personal reflection and evangelism." },
+};
+
+// 요약에서 "오늘의 적용"을 떼어 마지막 RESPONSE로 보냅니다.
+function splitSummary(md?: string) {
+  if (!md) return { points: "", response: "" };
+  const s = md.replace(/^###[^\n]*\n/, "").trim();
+  const m = s.match(/^####\s*(오늘의 적용|Today's Application)[^\n]*\n/m);
+  if (!m || m.index === undefined) return { points: s, response: "" };
+  return { points: s.slice(0, m.index).trim(), response: s.slice(m.index + m[0].length).trim() };
+}
+
+const fmtDate = (d: string, lang: "ko" | "en") => {
+  const [y, m, day] = d.split("-").map(Number);
+  if (!y) return d;
+  return lang === "en" ? new Date(y, m - 1, day).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : `${y}. ${m}. ${day}.`;
+};
+
+const md = (s: string) => (
+  <ReactMarkdown components={{ h2: ({ children }) => <h4 className="pd-h">{children}</h4>, h3: ({ children }) => <h4 className="pd-h">{children}</h4>, h4: ({ children }) => <h4 className="pd-h">{children}</h4> }}>{s}</ReactMarkdown>
+);
+
+function Note({ it, lang, full, contact, qrWeb, qrSelf, first }: { it: Item; lang: "ko" | "en"; full: boolean; contact?: Contact; qrWeb: string; qrSelf?: string; first?: boolean }) {
+  const t = L[lang];
+  const useEn = lang === "en" && it.en;
+  const b = useEn ? it.en! : it.ko;
+  const { points, response } = splitSummary(b.summary);
+  const passage = lang === "en" ? it.passageEn || it.passage : it.passage;
+  const meta = (lang === "en"
+    ? [it.preacherEn || it.preacher, it.churchEn || it.church, it.serviceEn || it.service, fmtDate(it.date, "en")]
+    : [it.preacher, it.church, it.service, fmtDate(it.date, "ko")]).filter(Boolean);
+  return (
+    <section className={`pd-note${first ? "" : " pd-break"}`} lang={useEn ? "en" : "ko"}>
+      <header className="pd-band">
+        <img src="/onnuri-logo.png" alt="" />
+        <div>
+          <b>{full ? (lang === "en" ? "SERMON" : <>설교 말씀 <small>SERMON</small></>) : (lang === "en" ? "SERMON NOTES" : <>설교 노트 <small>SERMON NOTES</small></>)}</b>
+          <span>{t.from}{(lang === "en" ? it.seriesEn || it.series : it.series) ? ` · ${lang === "en" ? it.seriesEn || it.series : it.series}` : ""}</span>
+        </div>
+      </header>
+      <div className="pd-stripe" />
+      <h1 className="pd-title">{b.title}</h1>
+      <p className="pd-key"><b>{t.key}:</b> {passage}{meta.length ? <> <i>|</i> {meta.join(" | ")}</> : null}</p>
+      {full && <div className="pd-cols pd-body">{md(b.content)}</div>}
+      {(points || response) && (
+        <div className={full ? "pd-notes" : ""}>
+          {full && <h2 className="pd-notes-h">{lang === "en" ? "SERMON NOTES" : <>설교 노트 <small>SERMON NOTES</small></>}<span>{b.title}</span></h2>}
+          <div className="pd-cols">
+            {points && <><h3 className="pd-sec">{t.summary}</h3><div className="pd-sum">{md(points)}</div></>}
+            {response && <><h3 className="pd-sec">{t.response}</h3><div className="pd-sum">{md(response)}</div></>}
+          </div>
+        </div>
+      )}
+      {contact && <ContactBand c={contact} lang={lang} qrWeb={qrWeb} qrSelf={qrSelf} />}
+    </section>
+  );
+}
+
+function ContactBand({ c, lang, qrWeb, qrSelf, big }: { c: Contact; lang: "ko" | "en"; qrWeb: string; qrSelf?: string; big?: boolean }) {
+  const t = L[lang];
+  return (
+    <footer className={`pd-contact${big ? " big" : ""}`}>
+      <div className="pd-cinfo">
+        <img src="/onnuri-logo.png" alt="" className="pd-clogo" />
+        <div className="pd-caddr">
+          <b>{lang === "en" ? c.nameEn : c.name}</b>
+          <span>{lang === "en" ? c.addressEn : c.address}</span>
+          <span>Tel. {c.tel} / Fax. {c.fax}</span>
+          <span className="pd-url">{c.web.replace(/\/$/, "")}</span>
+        </div>
+        <div className="pd-qrs">
+          <figure><span dangerouslySetInnerHTML={{ __html: qrWeb }} /><figcaption>{t.web}</figcaption></figure>
+          {qrSelf && <figure><span dangerouslySetInnerHTML={{ __html: qrSelf }} /><figcaption>{t.online}</figcaption></figure>}
+        </div>
+      </div>
+      <p className="pd-share">{t.share}</p>
+    </footer>
+  );
+}
+
+export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref }: {
+  items: Item[]; book?: { title: string; titleEn?: string; church: string; churchEn?: string; preachers: string; preachersEn?: string; range: string };
+  contact: Contact; qrWeb: string; qrSelf?: string; backHref: string;
+}) {
+  const hasEn = items.some((i) => i.en);
+  const [lang, setLang] = useState<"ko" | "en">("ko");
+  const [full, setFull] = useState(true);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    let saved: string | null = null; try { saved = localStorage.getItem("lang"); } catch {}
+    if (hasEn && (q.get("lang") === "en" || (!q.get("lang") && saved === "en"))) setLang("en");
+    if (q.get("mode") === "summary") setFull(false);
+  }, [hasEn]);
+  const t = L[lang];
+  const title = book ? (lang === "en" ? book.titleEn || book.title : book.title) : "";
+  useEffect(() => {
+    const b = items[0];
+    const name = book ? title : (lang === "en" && b.en ? b.en.title : b.ko.title);
+    document.title = `${name}${full ? "" : lang === "en" ? " (Summary)" : " (요약)"} - Yongin Onnuri Church Sermon`;
+  }, [lang, full, book, title, items]);
+
+  return (
+    <div className="pd-root">
+      <div className="pd-bar">
+        <Link href={backHref}>← 돌아가기</Link>
+        {hasEn && (
+          <span className="pd-seg">
+            <button className={lang === "ko" ? "on" : ""} onClick={() => setLang("ko")}>한글</button>
+            <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
+          </span>
+        )}
+        <span className="pd-seg">
+          <button className={full ? "on" : ""} onClick={() => setFull(true)}>요약+전문</button>
+          <button className={!full ? "on" : ""} onClick={() => setFull(false)}>요약만</button>
+        </span>
+        <button className="pd-print" onClick={() => window.print()}>📄 PDF로 저장</button>
+        <p className="pd-tip">PDF로 저장: 버튼을 누른 뒤 <b>대상/프린터</b>를 <b>“PDF로 저장”</b>으로 고르세요. 아이폰은 인쇄 화면에서 <b>공유(⬆︎) → 파일에 저장</b>하면 PDF가 됩니다. 저장한 PDF를 카톡·문자로 보내실 수 있습니다.</p>
+      </div>
+
+      <div className={`pd-paper${full ? "" : " pd-compact"}`}>
+        {book && (
+          <>
+            <section className="pd-cover">
+              <img src="/onnuri-logo.png" alt="" />
+              <p className="pd-cover-brand">Yongin Onnuri Church Sermon</p>
+              <div className="pd-stripe" />
+              <h1>{title}</h1>
+              <p className="pd-cover-sub">{lang === "en" ? book.preachersEn || book.preachers : book.preachers}</p>
+              <p className="pd-cover-sub">{lang === "en" ? book.churchEn || book.church : book.church} · {book.range}</p>
+              <p className="pd-cover-sub">{lang === "en" ? `${items.length} messages` : `설교 ${items.length}편`}</p>
+            </section>
+            <section className="pd-toc pd-break">
+              <h2>{t.contents}</h2>
+              <ol>
+                {items.map((it) => {
+                  const b = lang === "en" && it.en ? it.en : it.ko;
+                  return <li key={it.slug}><b>{b.title}</b><span>{lang === "en" ? it.passageEn || it.passage : it.passage} · {fmtDate(it.date, lang)}</span></li>;
+                })}
+              </ol>
+            </section>
+          </>
+        )}
+        {items.map((it, i) => (
+          <Note key={it.slug} it={it} lang={lang} full={full} first={!book && i === 0} qrWeb={qrWeb}
+            contact={!book ? contact : undefined} qrSelf={!book ? qrSelf : undefined} />
+        ))}
+        {book && <section className="pd-break pd-endpage"><ContactBand c={contact} lang={lang} qrWeb={qrWeb} qrSelf={qrSelf} big /></section>}
+      </div>
+    </div>
+  );
+}
