@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { getAllSermons, readSermon, readSummary } from "@/lib/sermons";
+import { getAllSermons, readSermon, readSummary, readEnglish } from "@/lib/sermons";
 import { churchOf } from "@/lib/churches";
 import { cleanPreacher } from "@/lib/preachers";
 import { seriesName, seriesSlug } from "@/lib/series";
 import Link from "next/link";
 import SermonNav from "@/components/SermonNav";
 import PassageButton from "@/components/PassageButton";
-import SermonReader from "@/components/SermonReader";
+import SermonLang from "@/components/SermonLang";
 import OfflineChip from "@/components/OfflineChip";
 import EditSermon from "@/components/EditSermon";
 
@@ -30,7 +30,7 @@ export default function SermonPage({ params }: { params: { slug: string } }) {
         <SermonNav prev={prev} next={next} compact />
         {s.youtube && <a className="yt" href={s.youtube} target="_blank" rel="noreferrer">▶ 유튜브에서 보기</a>}
       </header>
-      <SermonReader content={s.content} summary={readSummary(s.slug)} passage={s.passage} title={s.title} />
+      <SermonLang ko={{ title: s.title, content: s.content, summary: readSummary(s.slug) }} en={readEnglish(s.slug)} passage={s.passage} />
       <SermonNav prev={prev} next={next} />
       <EditSermon slug={s.slug} content={s.content} summary={readSummary(s.slug)} />
     </article>
