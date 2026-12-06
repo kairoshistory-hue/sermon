@@ -21,7 +21,7 @@ function chunk(text: string, max = 130): string[] {
   return out.flatMap((c) => (c.length > 220 ? c.match(/.{1,200}(\s|$)/g)!.map((x) => x.trim()) : [c]));
 }
 
-export default function SermonReader({ content, summary, passage, title }: { content: string; summary?: string; passage?: string; title?: string }) {
+export default function SermonReader({ content, summary, passage, title, lang = "ko" }: { content: string; summary?: string; passage?: string; title?: string; lang?: "ko" | "en" }) {
   const [sheet, setSheet] = useState<"" | "sum" | "bible">("");
   const [size, setSize] = useState(18);
   useEffect(() => { const f = () => setSheet("bible"); window.addEventListener("open-bible", f); return () => window.removeEventListener("open-bible", f); }, []);
@@ -47,7 +47,7 @@ export default function SermonReader({ content, summary, passage, title }: { con
   useEffect(() => {
     if (!("speechSynthesis" in window)) { setSupported(false); return; }
     const load = () => {
-      const ko = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("ko"));
+      const ko = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
       setVoices(ko); if (ko[0] && !voiceRef.current) setVoiceURI(ko[0].voiceURI);
     };
     load(); speechSynthesis.addEventListener("voiceschanged", load);
@@ -63,7 +63,7 @@ export default function SermonReader({ content, summary, passage, title }: { con
     if (!list.length || c >= list.length) { run(b + 1, 0, t); return; }
     pos.current = { b, c }; setCur(b);
     const u = new SpeechSynthesisUtterance(list[c]);
-    u.lang = "ko-KR"; u.rate = rateRef.current;
+    u.lang = lang === "en" ? "en-US" : "ko-KR"; u.rate = rateRef.current;
     const v = speechSynthesis.getVoices().find((x) => x.voiceURI === voiceRef.current); if (v) u.voice = v;
     u.onend = () => { if (t === tok.current) run(b, c + 1, t); };
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled" && t === tok.current) setPlaying(false); };
@@ -166,7 +166,7 @@ export default function SermonReader({ content, summary, passage, title }: { con
       {toast && <div className="toast">{toast}</div>}
 
       <Sheet open={sheet === "bible"} title={passage ?? ""} onClose={() => setSheet("")}>{passage && <BiblePanel passage={passage} onToast={flash} />}</Sheet>
-      <Sheet open={sheet === "sum"} title="설교 요약" onClose={() => setSheet("")}>
+      <Sheet open={sheet === "sum"} title={lang === "en" ? "Summary" : "설교 요약"} onClose={() => setSheet("")}>
         <div className="actions">
           <button onClick={async () => flash((await copyText(summaryText() + footer())) ? "복사했습니다" : TOAST.failed)}>📋 복사</button>
           <button className="kakao" onClick={async () => flash(TOAST[await shareText(summaryText() + footer())])}>💬 카톡 공유</button>
