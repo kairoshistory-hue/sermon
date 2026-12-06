@@ -18,6 +18,12 @@ export async function GET(req: Request) {
   try {
     const puppeteer = (await import("puppeteer-core")).default;
     if (process.env.VERCEL) {
+      // Vercel은 AWS 람다 표시값을 주지 않아서 크롬에 필요한 라이브러리(libnss3 등)가 풀리지 않습니다.
+      // 람다(Node 22)라고 알려 주면 /tmp/al2023/lib 에 라이브러리를 풀고 경로를 잡아 줍니다.
+      if (!process.env.AWS_LAMBDA_JS_RUNTIME) process.env.AWS_LAMBDA_JS_RUNTIME = "nodejs22.x";
+      const lib = "/tmp/al2023/lib";
+      const cur = process.env.LD_LIBRARY_PATH || "";
+      if (!cur.split(":").includes(lib)) process.env.LD_LIBRARY_PATH = cur ? `${lib}:${cur}` : lib;
       const chromium = (await import("@sparticuz/chromium")).default;
       browser = await puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true, defaultViewport: { width: 900, height: 1200 } });
     } else {
