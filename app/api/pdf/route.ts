@@ -1,3 +1,4 @@
+import { GATE_COOKIE, gateToken } from "@/lib/gate";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -31,6 +32,8 @@ export async function GET(req: Request) {
       browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
     }
     const page = await browser.newPage();
+    // 입장 비밀번호 쿠키를 함께 보내야 PDF용 화면이 열립니다.
+    await page.setCookie({ name: GATE_COOKIE, value: await gateToken(), url: u.origin });
     await page.goto(`${u.origin}${path}?mode=${mode}&lang=${lang}&cols=${cols}`, { waitUntil: "networkidle0", timeout: 30000 });
     await page.evaluate(() => (document as any).fonts?.ready);
     await new Promise((r) => setTimeout(r, 400));

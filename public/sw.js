@@ -1,5 +1,6 @@
 // Yongin Onnuri Church Sermon 서비스 워커: 방문/저장한 페이지를 오프라인에서도 보여 줍니다.
 const CACHE = "sermons-v1";
+// 입장 화면(/gate)은 캐시하지 않습니다.
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -11,7 +12,7 @@ async function networkFirst(req, nav) {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res && res.ok) cache.put(req, res.clone());
+    if (res && res.ok && !res.redirected && !new URL(res.url).pathname.startsWith("/gate")) cache.put(req, res.clone());
     return res;
   } catch (err) {
     const hit = await cache.match(req, { ignoreSearch: nav });
