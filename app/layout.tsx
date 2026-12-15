@@ -16,7 +16,7 @@ export const viewport = { width: "device-width", initialScale: 1, themeColor: "#
 const LANG_INIT = `try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('lang',q);if(localStorage.getItem('lang')==='en'){document.documentElement.dataset.lang='en';document.documentElement.lang='en'}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const latest = getAllSermons()[0]?.slug;
+  const latest = (getAllSermons().find((s) => s.church === "yongin") ?? getAllSermons()[0])?.slug;
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>

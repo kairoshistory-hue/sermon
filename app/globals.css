@@ -427,3 +427,7 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .tabbar a.on .ti,.tabbar button.on .ti{background:linear-gradient(145deg,#26337a,#3d4db0);color:#e2c27d;box-shadow:0 2px 6px rgba(38,51,122,.3)}
 .tabbar a.on,.tabbar button.on{color:#2b3a8c}
 @media(prefers-color-scheme:dark){.tabbar a.on,.tabbar button.on{color:#e2c27d}}
+
+/* 시리즈 폴더 (하늘색 폴더) */
+.sfolder svg{filter:drop-shadow(0 6px 9px rgba(70,130,190,.2))}
+.sfolder b{top:50%;color:#1d4f7e;text-shadow:0 1px 0 rgba(255,255,255,.6)}

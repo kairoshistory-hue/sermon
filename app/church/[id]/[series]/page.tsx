@@ -24,7 +24,7 @@ export default function SeriesPage({ params }: { params: { id: string; series: s
   if (list.length === 0) notFound();
   return (
     <>
-      <Link href={`/church/${church.id}`} className="back">← <T ko={church.name} en={churchEn(church.id, church.name)} /></Link>
+      <Link href={church.id === "yongin" ? "/" : `/church/${church.id}`} className="back">← {church.id === "yongin" ? <T ko="홈" en="Home" /> : <T ko={church.name} en={churchEn(church.id, church.name)} />}</Link>
       <h2 className="pagehead">📂 <T ko={name} en={seriesEn(name)} /> <span className="muted small"><T ko={`${list.length}편 · 1회부터`} en={`${sermonsEn(list.length)} · from part 1`} /></span></h2>
       <div className="actchips">
         <Link href={`/church/${church.id}/${params.series}/book`} className="actchip" title="목차와 페이지로 이어서 읽기">📖 <T ko="책으로 보기" en="Read as a book" /></Link>

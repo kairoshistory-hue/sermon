@@ -8,14 +8,18 @@ export default function SeriesFolder({ href, name, count, latest }: { href: stri
       <span className="ficon">
         <svg viewBox="0 0 140 112" aria-hidden="true">
           <defs>
-            <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7cbcf6" /><stop offset="1" stopColor="#4f97e6" /></linearGradient>
-            <linearGradient id="ff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b4dcfc" /><stop offset="1" stopColor="#7fc0f7" /></linearGradient>
-            <linearGradient id="fd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dcecfb" /></linearGradient>
+            <linearGradient id="sfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a3cfea" /><stop offset="1" stopColor="#86bde0" /></linearGradient>
+            <linearGradient id="sfF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c4e3f5" /><stop offset=".6" stopColor="#acd7ef" /><stop offset="1" stopColor="#97cbe9" /></linearGradient>
+            <linearGradient id="sfE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".75" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
           </defs>
-          <path d="M8 18a10 10 0 0 1 10-10h32c4 0 7 1.6 9.4 4.4L66 20h56a10 10 0 0 1 10 10v66a10 10 0 0 1-10 10H18A10 10 0 0 1 8 96z" fill="url(#fb)" />
-          <rect x="8" y="30" width="124" height="74" rx="11" fill="url(#ff)" />
-          <path d="M58 48a4 4 0 0 1 4-4h20l14 14v32a4 4 0 0 1-4 4H62a4 4 0 0 1-4-4z" fill="url(#fd)" />
-          <path d="M82 44l14 14H86a4 4 0 0 1-4-4z" fill="#c4dcf3" />
+          {/* 뒤판 (왼쪽 탭) */}
+          <path d="M17 13a6 6 0 0 1 6-6h24c3 0 5 1 7 3l4 4.5c1.5 1.6 3 2.5 5.5 2.5H117a6 6 0 0 1 6 6V84H17z" fill="url(#sfB)" />
+          {/* 속 종이 2장 */}
+          <rect x="27" y="23" width="88" height="40" rx="3.5" fill="#cfe8f8" />
+          <rect x="22" y="28" width="96" height="40" rx="3.5" fill="#e3f2fc" />
+          {/* 앞판 (오른쪽 탭, 살짝 사다리꼴) */}
+          <path d="M10 43a5 5 0 0 1 5-5h54c3 0 5-1 7-3l3.5-3.5c2-2 4-3 7-3H126a5 5 0 0 1 5 5.3l-3.6 64a6 6 0 0 1-6 5.7H19a6 6 0 0 1-6-5.6z" fill="url(#sfF)" />
+          <path d="M10.6 42.6c.4-2.6 2.5-4.6 5-4.6h54c3 0 5-1 7-3l3.5-3.5c2-2 4-3 7-3H126c2.3 0 4.2 1.6 4.8 3.7" fill="none" stroke="url(#sfE)" strokeWidth="1.6" />
         </svg>
         <b><T ko={name} en={seriesEn(name)} /></b>
       </span>

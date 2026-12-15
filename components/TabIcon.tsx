@@ -1,5 +1,5 @@
 // 하단 메뉴 아이콘 (선 아이콘, 같은 굵기·크기). 선택된 탭은 남색 타일 + 금색 선으로 보입니다.
-type Name = "sermon" | "bible" | "search" | "latest" | "summary" | "listen" | "text";
+type Name = "church" | "sermon" | "bible" | "search" | "latest" | "summary" | "listen" | "text";
 
 const P: Record<Name, JSX.Element> = {
   // 설교: 강대상 + 마이크 + 십자가
@@ -18,6 +18,14 @@ const P: Record<Name, JSX.Element> = {
     <path d="M12 6.2v13.6" />
     <path d="M2.5 6.5v13.3c3.9-.3 7 .3 9.5 1.7 2.5-1.4 5.6-2 9.5-1.7V6.5" />
     <path d="M15.8 8.3v6.4M14.1 10.2h3.4" />
+  </>),
+  // 교회 건물 (서빙고 바로가기)
+  church: (<>
+    <path d="M12 2.8v3.4M10.4 4.3h3.2" />
+    <path d="M7.5 11.2L12 6.8l4.5 4.4" />
+    <path d="M8.5 10.3v9.7h7v-9.7" />
+    <path d="M4 20h16M4.5 20v-6.5h4M19.5 20v-6.5h-4" />
+    <path d="M10.8 20v-3a1.2 1.2 0 0 1 2.4 0v3" />
   </>),
   search: (<><circle cx="10.8" cy="10.8" r="6.3" /><path d="M15.5 15.5l5 5" /></>),
   latest: (<><path d="M12 3.5l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" /></>),

@@ -1,13 +1,13 @@
-import Link from "next/link";
-import { CHURCHES } from "@/lib/churches";
 import { sermonItems } from "@/lib/sermonIndex";
-import SermonList from "@/components/SermonList";
 import OfflineAll from "@/components/OfflineAll";
+import ChurchBody from "@/components/ChurchBody";
 import T from "@/components/T";
-import { churchShortEn, sermonsEn, shortDateEn } from "@/lib/i18n";
+
+// 메인 = 용인온누리교회. (서빙고는 하단 메뉴 맨 오른쪽 바로가기)
+const HOME_CHURCH = "yongin";
 
 export default function Home() {
-  const all = sermonItems();
+  const mine = sermonItems().filter((s) => s.church === HOME_CHURCH);
   return (
     <>
       <section className="homehero">
@@ -16,26 +16,7 @@ export default function Home() {
         <p><T ko="말씀을 읽고, 듣고, 묵상합니다." en="Read, listen, and meditate on the Word." /></p>
       </section>
       <a href="/search" className="searchbar link"><span>🔍</span><span className="muted"><T ko="설교 찾기" en="Search sermons" /></span></a>
-      <div className="subrow">
-        <h3 className="subhead"><T ko="교회 선택" en="Choose a church" /></h3>
-        <OfflineAll items={all.map((x) => ({ slug: x.slug, passage: x.passage }))} />
-      </div>
-      <div className="churches">
-        {CHURCHES.map((c) => {
-          const list = all.filter((s) => s.church === c.id);
-          return (
-            <Link key={c.id} href={`/church/${c.id}`} className="church">
-              <span className="logo-tile"><img src="/onnuri-logo.png" alt={c.name} /></span>
-              <strong><T ko={c.short} en={churchShortEn(c.id, c.short)} /></strong>
-              <span className="muted small"><T
-                ko={`설교 ${list.length}편${list[0] ? ` · 최근 ${list[0].date.slice(5).replace("-", "/")}` : ""}`}
-                en={`${sermonsEn(list.length)}${list[0] ? ` · latest ${shortDateEn(list[0].date)}` : ""}`} /></span>
-            </Link>
-          );
-        })}
-      </div>
-      <h3 className="subhead"><T ko="최근 설교" en="Recent sermons" /></h3>
-      <SermonList sermons={all.slice(0, 5)} showChurch />
+      <ChurchBody churchId={HOME_CHURCH} latestExtra={<OfflineAll items={mine.map((x) => ({ slug: x.slug, passage: x.passage }))} />} />
     </>
   );
 }
