@@ -369,3 +369,33 @@ div[lang="en"] p, div[lang="en"] li, div[lang="en"] blockquote{letter-spacing:no
 .pd-kakao:disabled{opacity:.6}
 .pd-kakao+.pd-print{margin-left:0}
 .pd-msg{flex-basis:100%;margin:2px 0 0;padding:8px 12px;border-radius:10px;background:#fff8c4;font-size:.82rem;color:#333}
+
+/* ── 사이트 언어 전환 (한글/English) ── */
+html[data-lang="en"] .l-ko{display:none!important}
+html:not([data-lang="en"]) .l-en{display:none!important}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.appbar>a{min-width:0}
+.appbar>a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langsw.bar,.langsw.hero{margin:0;padding:3px;flex:none}
+.langsw.bar button,.langsw.hero button{padding:5px 11px;font-size:.8rem;cursor:pointer}
+@media(max-width:420px){.appbar>a span{font-size:.82rem}.langsw.bar button{padding:5px 8px;font-size:.74rem}}
+.en-missing{margin:4px 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--mut);font-size:.88rem}
+@media(prefers-color-scheme:dark){.langsw .on{background:#2a2f38;color:#fff}}
+/* ── 설교 머리 공간 정리 ── */
+.hero{padding-top:16px}
+.hero-top{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0}
+.hero-top .eyebrow{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.hero-top .editlink{margin:0;padding:4px 10px;font-size:.76rem;white-space:nowrap;flex:none}
+.hero-top .langsw.hero{margin-left:auto}
+.langsw.hero button{padding:4px 10px;font-size:.76rem}
+@media(max-width:380px){.hero-top .editlink{padding:4px 8px;font-size:.72rem}.langsw.hero button{padding:4px 7px;font-size:.72rem}}
+.hero-top .offmsg{flex-basis:100%;margin:0!important}
+.hero h1{margin:.35em 0 .2em}
+.hero-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hero-row .pbtn{margin:0}
+.hero-row .yt{margin:0;padding:6px 12px;font-size:.84rem}
+.hero .meta{margin:.6em 0 0}
+.hero .navchips{margin:10px 0 2px}
+@media print{.langsw.bar,.langsw.hero{display:none!important}}
+
+@media(max-width:430px){.hero-top .offtxt{display:none}.hero-top .editlink{padding:4px 9px}}

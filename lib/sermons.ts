@@ -15,6 +15,7 @@ export type Sermon = {
   service?: string;
   date: string;
   youtube?: string;
+  titleEn?: string;
   content: string;
 };
 
@@ -40,6 +41,7 @@ export function readSermon(slug: string): Sermon {
     service: data.service,
     date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date ?? ""),
     youtube: data.youtube,
+    titleEn: englishTitle(slug),
     content,
   };
 }
@@ -57,4 +59,11 @@ export function readEnglish(slug: string): English | undefined {
   const { data, content } = matter(fs.readFileSync(f, "utf8"));
   const sf = path.join(DIR, `${slug}.en.summary.md`);
   return { title: String(data.title ?? ""), content, summary: fs.existsSync(sf) ? fs.readFileSync(sf, "utf8") : undefined };
+}
+
+function englishTitle(slug: string): string | undefined {
+  const f = path.join(DIR, `${slug}.en.md`);
+  if (!fs.existsSync(f)) return undefined;
+  const t = matter(fs.readFileSync(f, "utf8")).data.title;
+  return t ? String(t) : undefined;
 }

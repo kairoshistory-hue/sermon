@@ -1,4 +1,6 @@
 import Link from "next/link";
+import T from "./T";
+import { seriesEn, sermonsEn, shortDateEn } from "@/lib/i18n";
 
 export default function SeriesFolder({ href, name, count, latest }: { href: string; name: string; count: number; latest?: string }) {
   return (
@@ -15,9 +17,9 @@ export default function SeriesFolder({ href, name, count, latest }: { href: stri
           <path d="M58 48a4 4 0 0 1 4-4h20l14 14v32a4 4 0 0 1-4 4H62a4 4 0 0 1-4-4z" fill="url(#fd)" />
           <path d="M82 44l14 14H86a4 4 0 0 1-4-4z" fill="#c4dcf3" />
         </svg>
-        <b>{name}</b>
+        <b><T ko={name} en={seriesEn(name)} /></b>
       </span>
-      <span className="muted small">{count}편{latest ? ` · 최근 ${latest.slice(5).replace("-", "/")}` : ""}</span>
+      <span className="muted small"><T ko={`${count}편${latest ? ` · 최근 ${latest.slice(5).replace("-", "/")}` : ""}`} en={`${sermonsEn(count)}${latest ? ` · latest ${shortDateEn(latest)}` : ""}`} /></span>
     </Link>
   );
 }

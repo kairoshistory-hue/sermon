@@ -1,3 +1,5 @@
+import T from "@/components/T";
+import { passageEn, sermonsEn } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BOOKS } from "@/lib/bible";
@@ -15,8 +17,8 @@ export default function BookPage({ params }: { params: { book: string } }) {
   const list = sermonItems().filter((s) => s.book === code).sort((a, b) => chapter(a.passage) - chapter(b.passage) || (a.date < b.date ? -1 : 1));
   return (
     <>
-      <Link href="/bible" className="back">← 성경 66권</Link>
-      <h2 className="pagehead">{BOOKS[code - 1]} <span className="muted small">{list.length}편 · 장 순서</span></h2>
+      <Link href="/bible" className="back">← <T ko="성경 66권" en="66 Books of the Bible" /></Link>
+      <h2 className="pagehead"><T ko={BOOKS[code - 1]} en={passageEn(BOOKS[code - 1] + " x").replace(/ x$/, "")} /> <span className="muted small"><T ko={`${list.length}편 · 장 순서`} en={`${sermonsEn(list.length)} · by chapter`} /></span></h2>
       <SermonList sermons={list} showChurch />
     </>
   );

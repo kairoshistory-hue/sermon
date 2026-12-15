@@ -21,7 +21,9 @@ function chunk(text: string, max = 130): string[] {
   return out.flatMap((c) => (c.length > 220 ? c.match(/.{1,200}(\s|$)/g)!.map((x) => x.trim()) : [c]));
 }
 
-export default function SermonReader({ content, summary, passage, title, lang = "ko" }: { content: string; summary?: string; passage?: string; title?: string; lang?: "ko" | "en" }) {
+export default function SermonReader({ content, summary, passage, title, lang = "ko", ui }: { content: string; summary?: string; passage?: string; title?: string; lang?: "ko" | "en"; ui?: "ko" | "en" }) {
+  const E = (ui ?? lang) === "en";
+  const tr = (ko: string, en: string) => (E ? en : ko);
   const [sheet, setSheet] = useState<"" | "sum" | "bible">("");
   const [size, setSize] = useState(18);
   useEffect(() => { const f = () => setSheet("bible"); window.addEventListener("open-bible", f); return () => window.removeEventListener("open-bible", f); }, []);
@@ -29,7 +31,7 @@ export default function SermonReader({ content, summary, passage, title, lang = 
   const [toast, setToast] = useState("");
   const [sel, setSel] = useState<{ text: string; x: number; y: number } | null>(null);
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2200); };
-  const footer = () => `\n\n— ${title ?? "설교"}${passage ? ` (${passage})` : ""}\n${location.href}`;
+  const footer = () => `\n\n— ${title ?? tr("설교", "Sermon")}${passage ? ` (${passage})` : ""}\n${location.href}`;
 
   // ── 읽어주기(TTS) ──
   const blocks = useMemo(() => content.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean), [content]);
@@ -150,26 +152,26 @@ export default function SermonReader({ content, summary, passage, title, lang = 
       </div>
 
       <nav className="tabbar">
-        <Link href="/"><span>📚</span>설교</Link>
-        {passage && <button className={sheet === "bible" ? "on" : ""} onClick={() => setSheet(sheet === "bible" ? "" : "bible")}><span>📖</span>성경</button>}
-        <button className={sheet === "sum" ? "on" : ""} onClick={() => setSheet(sheet === "sum" ? "" : "sum")}><span>✨</span>요약</button>
-        <button className={listen ? "on" : ""} onClick={() => { if (!supported) return alert("이 브라우저는 음성 읽기를 지원하지 않습니다."); listen ? closePlayer() : start(0); }}><span>🎧</span>듣기</button>
-        <button onClick={() => setSize((x) => (x >= 26 ? 16 : x + 2))}><span className="ga">가</span>글자</button>
+        <Link href="/"><span>📚</span>{tr("설교", "Sermons")}</Link>
+        {passage && <button className={sheet === "bible" ? "on" : ""} onClick={() => setSheet(sheet === "bible" ? "" : "bible")}><span>📖</span>{tr("성경", "Bible")}</button>}
+        <button className={sheet === "sum" ? "on" : ""} onClick={() => setSheet(sheet === "sum" ? "" : "sum")}><span>✨</span>{tr("요약", "Summary")}</button>
+        <button className={listen ? "on" : ""} onClick={() => { if (!supported) return alert(tr("이 브라우저는 음성 읽기를 지원하지 않습니다.", "This browser does not support read-aloud.")); listen ? closePlayer() : start(0); }}><span>🎧</span>{tr("듣기", "Listen")}</button>
+        <button onClick={() => setSize((x) => (x >= 26 ? 16 : x + 2))}><span className="ga">{tr("가", "A")}</span>{tr("글자", "Text")}</button>
       </nav>
 
       {sel && (
         <div className="selbar" style={{ left: sel.x, top: sel.y }} onPointerDown={(e) => e.preventDefault()}>
-          <button onClick={async () => { flash((await copyText(sel.text)) ? "복사했습니다" : TOAST.failed); }}>📋 복사</button>
-          <button className="kakao" onClick={async () => { flash(TOAST[await shareText(sel.text + footer())]); }}>💬 카톡 공유</button>
+          <button onClick={async () => { flash((await copyText(sel.text)) ? tr("복사했습니다", "Copied") : TOAST.failed); }}>📋 {tr("복사", "Copy")}</button>
+          <button className="kakao" onClick={async () => { flash(TOAST[await shareText(sel.text + footer())]); }}>💬 {tr("카톡 공유", "Share")}</button>
         </div>
       )}
       {toast && <div className="toast">{toast}</div>}
 
       <Sheet open={sheet === "bible"} title={passage ?? ""} onClose={() => setSheet("")}>{passage && <BiblePanel passage={passage} onToast={flash} />}</Sheet>
-      <Sheet open={sheet === "sum"} title={lang === "en" ? "Summary" : "설교 요약"} onClose={() => setSheet("")}>
+      <Sheet open={sheet === "sum"} title={tr("설교 요약", "Summary")} onClose={() => setSheet("")}>
         <div className="actions">
-          <button onClick={async () => flash((await copyText(summaryText() + footer())) ? "복사했습니다" : TOAST.failed)}>📋 복사</button>
-          <button className="kakao" onClick={async () => flash(TOAST[await shareText(summaryText() + footer())])}>💬 카톡 공유</button>
+          <button onClick={async () => flash((await copyText(summaryText() + footer())) ? tr("복사했습니다", "Copied") : TOAST.failed)}>📋 {tr("복사", "Copy")}</button>
+          <button className="kakao" onClick={async () => flash(TOAST[await shareText(summaryText() + footer())])}>💬 {tr("카톡 공유", "Share")}</button>
         </div>
         {summary ? <div className="md"><ReactMarkdown>{summary}</ReactMarkdown></div> : auto && (
           <div className="md">
