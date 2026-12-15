@@ -1,4 +1,5 @@
 "use client";
+import TabIcon from "./TabIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -152,11 +153,11 @@ export default function SermonReader({ content, summary, passage, title, lang = 
       </div>
 
       <nav className="tabbar">
-        <Link href="/"><span>📚</span>{tr("설교", "Sermons")}</Link>
-        {passage && <button className={sheet === "bible" ? "on" : ""} onClick={() => setSheet(sheet === "bible" ? "" : "bible")}><span>📖</span>{tr("성경", "Bible")}</button>}
-        <button className={sheet === "sum" ? "on" : ""} onClick={() => setSheet(sheet === "sum" ? "" : "sum")}><span>✨</span>{tr("요약", "Summary")}</button>
-        <button className={listen ? "on" : ""} onClick={() => { if (!supported) return alert(tr("이 브라우저는 음성 읽기를 지원하지 않습니다.", "This browser does not support read-aloud.")); listen ? closePlayer() : start(0); }}><span>🎧</span>{tr("듣기", "Listen")}</button>
-        <button onClick={() => setSize((x) => (x >= 26 ? 16 : x + 2))}><span className="ga">{tr("가", "A")}</span>{tr("글자", "Text")}</button>
+        <Link href="/"><TabIcon name="sermon" />{tr("설교", "Sermons")}</Link>
+        {passage && <button className={sheet === "bible" ? "on" : ""} onClick={() => setSheet(sheet === "bible" ? "" : "bible")}><TabIcon name="bible" />{tr("성경", "Bible")}</button>}
+        <button className={sheet === "sum" ? "on" : ""} onClick={() => setSheet(sheet === "sum" ? "" : "sum")}><TabIcon name="summary" />{tr("요약", "Summary")}</button>
+        <button className={listen ? "on" : ""} onClick={() => { if (!supported) return alert(tr("이 브라우저는 음성 읽기를 지원하지 않습니다.", "This browser does not support read-aloud.")); listen ? closePlayer() : start(0); }}><TabIcon name="listen" />{tr("듣기", "Listen")}</button>
+        <button onClick={() => setSize((x) => (x >= 26 ? 16 : x + 2))}><TabIcon name="text" />{tr("글자", "Text")}</button>
       </nav>
 
       {sel && (

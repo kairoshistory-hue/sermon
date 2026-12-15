@@ -420,3 +420,10 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .actchips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
 .actchip{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:99px;background:linear-gradient(135deg,#243f86,#3b5ba9);color:#fff!important;font-size:.84rem;font-weight:600;box-shadow:0 3px 10px rgba(43,75,160,.2)}
 .actchip.pdf{background:linear-gradient(135deg,#3a7bd5,#5aa0dc)}
+
+/* ── 하단 메뉴 선 아이콘: 기본은 회색 선, 선택되면 남색 타일 + 금색 선 ── */
+.tabbar .ti{display:flex;align-items:center;justify-content:center;width:34px;height:28px;border-radius:9px;color:var(--mut);filter:none!important;opacity:1!important;font-size:0!important;transition:background .15s,color .15s}
+.tabbar .ti svg{display:block}
+.tabbar a.on .ti,.tabbar button.on .ti{background:linear-gradient(145deg,#26337a,#3d4db0);color:#e2c27d;box-shadow:0 2px 6px rgba(38,51,122,.3)}
+.tabbar a.on,.tabbar button.on{color:#2b3a8c}
+@media(prefers-color-scheme:dark){.tabbar a.on,.tabbar button.on{color:#e2c27d}}
