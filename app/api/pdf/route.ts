@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   if (!/^\/(sermons\/[\w-]+|church\/[\w-]+\/[^/?#]+)\/pdf$/.test(path)) return NextResponse.json({ error: "잘못된 주소" }, { status: 400 });
   const mode = u.searchParams.get("mode") === "summary" ? "summary" : "full";
   const lang = u.searchParams.get("lang") === "en" ? "en" : "ko";
+  const cols = u.searchParams.get("cols") === "2" ? "2" : "1";
   const name = (u.searchParams.get("name") || "sermon").replace(/[\\/:*?"<>|]/g, "").slice(0, 80) || "sermon";
 
   let browser: any;
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
       browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
     }
     const page = await browser.newPage();
-    await page.goto(`${u.origin}${path}?mode=${mode}&lang=${lang}`, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.goto(`${u.origin}${path}?mode=${mode}&lang=${lang}&cols=${cols}`, { waitUntil: "networkidle0", timeout: 30000 });
     await page.evaluate(() => (document as any).fonts?.ready);
     await new Promise((r) => setTimeout(r, 400));
     await page.emulateMediaType("print");

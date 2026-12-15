@@ -15,10 +15,10 @@ type Contact = { name: string; nameEn: string; address: string; addressEn: strin
 const L = {
   ko: { notes: "설교 노트", from: "From Yongin Onnuri Church Sermon", key: "본문", summary: "요약", sermon: "설교 말씀", response: "오늘의 적용", contents: "목차",
     invite: "이 말씀이 당신에게 위로와 소망이 되기를 바랍니다. 언제든 용인온누리교회로 오십시오. 함께 예배하며 하나님을 만나기를 기다립니다.",
-    web: "교회 홈페이지", online: "이 설교 온라인으로 읽기", share: "이 설교 노트는 개인 묵상과 전도를 위해 자유롭게 나누실 수 있습니다." },
+    web: "홈페이지 바로가기", yt: "유튜브 바로가기", share: "이 설교 노트는 개인 묵상과 전도를 위해 자유롭게 나누실 수 있습니다." },
   en: { notes: "SERMON NOTES", from: "From Yongin Onnuri Church Sermon", key: "KEY PASSAGE", summary: "SUMMARY", sermon: "SERMON", response: "RESPONSE", contents: "CONTENTS",
     invite: "We hope this message brings you comfort and hope. You are always welcome at Yongin Onnuri Church. We look forward to worshiping and meeting God together with you.",
-    web: "Church website", online: "Read this sermon online", share: "You are free to share these sermon notes for personal reflection and evangelism." },
+    web: "Church website", yt: "Watch on YouTube", share: "You are free to share these sermon notes for personal reflection and evangelism." },
 };
 
 // 요약에서 "오늘의 적용"을 떼어 마지막 RESPONSE로 보냅니다.
@@ -40,7 +40,8 @@ const md = (s: string) => (
   <ReactMarkdown components={{ h2: ({ children }) => <h4 className="pd-h">{children}</h4>, h3: ({ children }) => <h4 className="pd-h">{children}</h4>, h4: ({ children }) => <h4 className="pd-h">{children}</h4> }}>{s}</ReactMarkdown>
 );
 
-function Note({ it, lang, full, contact, qrWeb, qrSelf, first }: { it: Item; lang: "ko" | "en"; full: boolean; contact?: Contact; qrWeb: string; qrSelf?: string; first?: boolean }) {
+type QR = { qrWeb: string; qrYt?: string; ytUrl?: string };
+function Note({ it, lang, full, contact, qrs, first }: { it: Item; lang: "ko" | "en"; full: boolean; contact?: Contact; qrs: QR; first?: boolean }) {
   const t = L[lang];
   const useEn = lang === "en" && it.en;
   const b = useEn ? it.en! : it.ko;
@@ -71,12 +72,12 @@ function Note({ it, lang, full, contact, qrWeb, qrSelf, first }: { it: Item; lan
           </div>
         </div>
       )}
-      {contact && <ContactBand c={contact} lang={lang} qrWeb={qrWeb} qrSelf={qrSelf} />}
+      {contact && <ContactBand c={contact} lang={lang} {...qrs} />}
     </section>
   );
 }
 
-function ContactBand({ c, lang, qrWeb, qrSelf, big }: { c: Contact; lang: "ko" | "en"; qrWeb: string; qrSelf?: string; big?: boolean }) {
+function ContactBand({ c, lang, qrWeb, qrYt, ytUrl, big }: { c: Contact; lang: "ko" | "en"; big?: boolean } & QR) {
   const t = L[lang];
   return (
     <footer className={`pd-contact${big ? " big" : ""}`}>
@@ -86,11 +87,11 @@ function ContactBand({ c, lang, qrWeb, qrSelf, big }: { c: Contact; lang: "ko" |
           <b>{lang === "en" ? c.nameEn : c.name}</b>
           <span>{lang === "en" ? c.addressEn : c.address}</span>
           <span>Tel. {c.tel} / Fax. {c.fax}</span>
-          <span className="pd-url">{c.web.replace(/\/$/, "")}</span>
+          <a className="pd-url" href={c.web} target="_blank" rel="noreferrer">{c.web.replace(/\/$/, "")}</a>
         </div>
         <div className="pd-qrs">
-          <figure><span dangerouslySetInnerHTML={{ __html: qrWeb }} /><figcaption>{t.web}</figcaption></figure>
-          {qrSelf && <figure><span dangerouslySetInnerHTML={{ __html: qrSelf }} /><figcaption>{t.online}</figcaption></figure>}
+          <a href={c.web} target="_blank" rel="noreferrer"><figure><span dangerouslySetInnerHTML={{ __html: qrWeb }} /><figcaption>{t.web}</figcaption></figure></a>
+          {qrYt && ytUrl && <a href={ytUrl} target="_blank" rel="noreferrer"><figure><span dangerouslySetInnerHTML={{ __html: qrYt }} /><figcaption>▶ {t.yt}</figcaption></figure></a>}
         </div>
       </div>
       <p className="pd-share">{t.share}</p>
@@ -98,25 +99,28 @@ function ContactBand({ c, lang, qrWeb, qrSelf, big }: { c: Contact; lang: "ko" |
   );
 }
 
-export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref }: {
+export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, backHref }: {
   items: Item[]; book?: { title: string; titleEn?: string; church: string; churchEn?: string; preachers: string; preachersEn?: string; range: string };
-  contact: Contact; qrWeb: string; qrSelf?: string; backHref: string;
-}) {
+  contact: Contact; backHref: string;
+} & QR) {
+  const qrs: QR = { qrWeb, qrYt, ytUrl };
   const hasEn = items.some((i) => i.en);
   const [lang, setLang] = useState<"ko" | "en">("ko");
   const [full, setFull] = useState(true);
+  const [cols, setCols] = useState<1 | 2>(1); // 기본 1단 (어르신·아이들이 읽기 편하게)
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     let saved: string | null = null; try { saved = localStorage.getItem("lang"); } catch {}
     if (hasEn && (q.get("lang") === "en" || (!q.get("lang") && saved === "en"))) setLang("en");
     if (q.get("mode") === "summary") setFull(false);
+    if (q.get("cols") === "2") setCols(2);
   }, [hasEn]);
   const t = L[lang];
   // ── 카톡 보내기: 서버에서 PDF 파일을 만들어 휴대폰 공유창(카카오톡)으로 보냅니다 ──
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  useEffect(() => { setFile(null); setMsg(""); }, [lang, full]);
+  useEffect(() => { setFile(null); setMsg(""); }, [lang, full, cols]);
   const fileName = () => (document.title.replace(/ - Yongin Onnuri Church Sermon$/, "") || "설교").replace(/[\\/:*?"<>|]/g, "");
   const share = async (f: File) => {
     const nav = navigator as any;
@@ -133,7 +137,7 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref
     setBusy(true); setMsg("PDF를 만드는 중입니다… (처음에는 10~20초쯤 걸릴 수 있습니다)");
     try {
       const name = fileName();
-      const r = await fetch(`/api/pdf?path=${encodeURIComponent(location.pathname.replace(/\/$/, ""))}&mode=${full ? "full" : "summary"}&lang=${lang}&name=${encodeURIComponent(name)}`);
+      const r = await fetch(`/api/pdf?path=${encodeURIComponent(location.pathname.replace(/\/$/, ""))}&mode=${full ? "full" : "summary"}&lang=${lang}&cols=${cols}&name=${encodeURIComponent(name)}`);
       if (!r.ok) throw new Error(String(r.status));
       const f = new File([await r.blob()], `${name}.pdf`, { type: "application/pdf" });
       setFile(f);
@@ -164,13 +168,17 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref
           <button className={full ? "on" : ""} onClick={() => setFull(true)}>요약+전문</button>
           <button className={!full ? "on" : ""} onClick={() => setFull(false)}>요약만</button>
         </span>
+        <span className="pd-seg">
+          <button className={cols === 1 ? "on" : ""} onClick={() => setCols(1)}>1단 (큰 글씨)</button>
+          <button className={cols === 2 ? "on" : ""} onClick={() => setCols(2)}>2단</button>
+        </span>
         <button className="pd-kakao" onClick={kakao} disabled={busy}>{busy ? "PDF 만드는 중…" : file ? "💬 카톡으로 보내기 (준비 완료)" : "💬 PDF 카톡 보내기"}</button>
         <button className="pd-print" onClick={() => window.print()}>📄 PDF로 저장</button>
         {msg && <p className="pd-msg">{msg}</p>}
         <p className="pd-tip"><b>카톡 보내기</b>: 노란 버튼을 누르면 PDF가 만들어지고 휴대폰 공유창이 열립니다. 거기서 카카오톡을 고르세요. PDF로 저장: 버튼을 누른 뒤 <b>대상/프린터</b>를 <b>“PDF로 저장”</b>으로 고르세요. 아이폰은 인쇄 화면에서 <b>공유(⬆︎) → 파일에 저장</b>하면 PDF가 됩니다. 저장한 PDF를 카톡·문자로 보내실 수 있습니다.</p>
       </div>
 
-      <div className={`pd-paper${full ? "" : " pd-compact"}`}>
+      <div className={`pd-paper${full ? "" : " pd-compact"}${cols === 1 ? " pd-one" : ""}`}>
         {book && (
           <>
             <section className="pd-cover">
@@ -194,10 +202,10 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrSelf, backHref
           </>
         )}
         {items.map((it, i) => (
-          <Note key={it.slug} it={it} lang={lang} full={full} first={!book && i === 0} qrWeb={qrWeb}
-            contact={!book ? contact : undefined} qrSelf={!book ? qrSelf : undefined} />
+          <Note key={it.slug} it={it} lang={lang} full={full} first={!book && i === 0} qrs={qrs}
+            contact={!book ? contact : undefined} />
         ))}
-        {book && <section className="pd-break pd-endpage"><ContactBand c={contact} lang={lang} qrWeb={qrWeb} qrSelf={qrSelf} big /></section>}
+        {book && <section className="pd-break pd-endpage"><ContactBand c={contact} lang={lang} {...qrs} big /></section>}
       </div>
     </div>
   );

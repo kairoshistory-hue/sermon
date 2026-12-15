@@ -7,7 +7,10 @@ export const CONTACT = {
   tel: "031-331-8193",
   fax: "031-331-8168",
   web: "https://yi.onnuri.or.kr/",
+  // 교회 유튜브 채널 주소를 넣으면 설교집 PDF의 유튜브 QR이 채널로 연결됩니다. (비워 두면 유튜브 검색 결과로 연결)
+  youtube: "",
 };
+export const ytSearch = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
 // 설교 사이트 주소 (QR 코드에 사용). Vercel 환경 변수 NEXT_PUBLIC_SITE_URL 로 바꿀 수 있습니다.
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://sermon-six.vercel.app").replace(/\/$/, "");

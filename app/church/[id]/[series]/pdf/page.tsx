@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { CHURCHES } from "@/lib/churches";
 import { getAllSermons } from "@/lib/sermons";
 import { fromSlug, seriesName, seriesSlug } from "@/lib/series";
-import { CONTACT, SITE, SERIES_EN, CHURCH_EN } from "@/lib/contact";
+import { CONTACT, SERIES_EN, CHURCH_EN, ytSearch } from "@/lib/contact";
 import PrintDoc from "@/components/PrintDoc";
 import { qr, toItem } from "@/lib/printItems";
 
@@ -26,9 +26,10 @@ export default async function SeriesPdf({ params }: { params: { id: string; seri
   const preachers = Array.from(new Set(items.map((i) => i.preacher).filter(Boolean))).join(", ");
   const preachersEn = Array.from(new Set(items.map((i) => i.preacherEn).filter(Boolean))).join(", ");
   const href = `/church/${church.id}/${seriesSlug(name)}`;
-  const [qrWeb, qrSelf] = await Promise.all([qr(CONTACT.web), qr(`${SITE}${encodeURI(href)}`)]);
+  const yt = CONTACT.youtube || ytSearch(`용인온누리교회 ${name}`);
+  const [qrWeb, qrYt] = await Promise.all([qr(CONTACT.web), qr(yt)]);
   return (
-    <PrintDoc items={items} contact={CONTACT} qrWeb={qrWeb} qrSelf={qrSelf} backHref={href}
+    <PrintDoc items={items} contact={CONTACT} qrWeb={qrWeb} qrYt={qrYt} ytUrl={yt} backHref={href}
       book={{ title: name, titleEn: SERIES_EN[name], church: church.name, churchEn: CHURCH_EN[church.id], preachers, preachersEn,
         range: `${list[0].date.replace(/-/g, ".")} – ${list[list.length - 1].date.replace(/-/g, ".")}` }} />
   );

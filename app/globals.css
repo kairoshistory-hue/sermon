@@ -399,3 +399,12 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 @media print{.langsw.bar,.langsw.hero{display:none!important}}
 
 @media(max-width:430px){.hero-top .offtxt{display:none}.hero-top .editlink{padding:4px 9px}}
+
+/* ── PDF 1단 (기본, 큰 글씨) ── */
+.pd-one .pd-cols{columns:1!important;column-rule:none;font-size:1rem;line-height:1.85}
+.pd-qrs a{color:inherit;text-decoration:none}
+.pd-url{color:inherit;text-decoration:none}
+@media print{
+  .pd-one .pd-cols{columns:1!important;font-size:11.5pt;line-height:1.8}
+  .pd-one.pd-compact .pd-cols{font-size:10.5pt;line-height:1.65}
+}
