@@ -21,8 +21,7 @@ export default function OfflineAll({ items }: { items: { slug: string; passage?:
   }
   return (
     <div className="offline-all">
-      <button className="chip" onClick={go} disabled={!!busy}>{busy || <T ko="📥 전체 설교 오프라인 저장" en="📥 Save all sermons offline" />}</button>
-      <span className="small muted"><T ko={`${n}/${items.length}편 저장됨`} en={`${n}/${items.length} saved`} /></span>
+      <button className="offall-btn" onClick={go} disabled={!!busy} title="인터넷 없이도 읽을 수 있게 모든 설교를 휴대폰에 저장합니다">{busy || <>📥 <T ko="전체 오프라인 저장" en="Save all offline" /> <small>{n}/{items.length}</small></>}</button>
     </div>
   );
 }

@@ -16,7 +16,10 @@ export default function Home() {
         <p><T ko="말씀을 읽고, 듣고, 묵상합니다." en="Read, listen, and meditate on the Word." /></p>
       </section>
       <a href="/search" className="searchbar link"><span>🔍</span><span className="muted"><T ko="설교 찾기" en="Search sermons" /></span></a>
-      <h3 className="subhead"><T ko="교회 선택" en="Choose a church" /></h3>
+      <div className="subrow">
+        <h3 className="subhead"><T ko="교회 선택" en="Choose a church" /></h3>
+        <OfflineAll items={all.map((x) => ({ slug: x.slug, passage: x.passage }))} />
+      </div>
       <div className="churches">
         {CHURCHES.map((c) => {
           const list = all.filter((s) => s.church === c.id);
@@ -32,7 +35,6 @@ export default function Home() {
         })}
       </div>
       <h3 className="subhead"><T ko="최근 설교" en="Recent sermons" /></h3>
-      <OfflineAll items={all.map((x) => ({ slug: x.slug, passage: x.passage }))} />
       <SermonList sermons={all.slice(0, 5)} showChurch />
     </>
   );
