@@ -7,6 +7,7 @@ declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => vo
 
 type Today = { ok: boolean; date?: string; title?: string; passage?: string; speaker?: string; video?: string };
 const KEY = "qt-alarm-time";
+const AUTO = "qt-alarm-auto"; // 페이지를 열면 자동으로 알람 켜기 (기본: 켬)
 const pad = (n: number) => String(n).padStart(2, "0");
 const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -45,7 +46,15 @@ export default function QtAlarm() {
   const lock = useRef<any>(null);
   const beepTimer = useRef<any>(null);
 
-  useEffect(() => { try { const t = localStorage.getItem(KEY); if (t) setTime(t); } catch {} }, []);
+  const [auto, setAuto] = useState(true);
+  // 페이지를 열면 저장된 시각으로 알람을 자동으로 켭니다(버튼을 누르지 않아도 됨).
+  useEffect(() => {
+    let t = "05:30", a = true;
+    try { t = localStorage.getItem(KEY) || t; a = localStorage.getItem(AUTO) !== "off"; } catch {}
+    setTime(t); setAuto(a);
+    if (a && !new URLSearchParams(location.search).has("setup")) arm(t, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i); }, []);
 
   // 화면 꺼짐 방지(밤새 켜 둠). 다른 앱에 갔다 오면 다시 요청.
@@ -97,7 +106,7 @@ export default function QtAlarm() {
     }
   }, [now, armed, fireAt, time, ring]);
 
-  const arm = async (t = time) => {
+  const arm = async (t = time, fromAuto = false) => {
     try { localStorage.setItem(KEY, t); } catch {}
     // 이 버튼 누름(사용자 동작) 덕분에 새벽에 소리 재생이 허용됩니다.
     if (!ctx.current) { try { ctx.current = new (window.AudioContext || (window as any).webkitAudioContext)(); } catch {} }
@@ -111,8 +120,10 @@ export default function QtAlarm() {
       });
     }
     await keepAwake();
-    setTime(t); setFireAt(nextFire(t)); setArmed(true); setStatus(""); setPlaying(null); setNeedTap(false);
+    setTime(t); setFireAt(nextFire(t)); setArmed(true); setPlaying(null); setNeedTap(false);
+    setStatus(fromAuto ? "페이지를 열어서 알람이 자동으로 켜졌어요" : "");
   };
+  const toggleAuto = (v: boolean) => { setAuto(v); try { localStorage.setItem(AUTO, v ? "on" : "off"); } catch {} };
   const disarm = () => {
     setArmed(false); setFireAt(null); stopBeep(); setNeedTap(false);
     try { player.current?.stopVideo?.(); } catch {}
@@ -133,6 +144,7 @@ export default function QtAlarm() {
           <p>자기 전에 탭을 충전기에 꽂고 <b>알람 켜기</b>를 누르세요. 정한 시각에 그날의 생명의 삶 영상이 탭 스피커로 재생됩니다.</p>
           <label>알람 시각 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <button className="qa-go" onClick={() => arm()}>알람 켜기</button>
+          <label className="qa-auto"><input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} /> 이 페이지를 열면 알람 자동으로 켜기</label>
           <div className="qa-test">
             <span>시험해 보기:</span>
             <button onClick={() => testIn(1)}>1분 뒤</button>
@@ -143,7 +155,7 @@ export default function QtAlarm() {
       )}
       {armed && !playing && (
         <div className="qa-wait">
-          <p>{time} 알람 대기 중</p>
+          <p>{time} 알람 대기 중 · 화면을 켜 둔 채 두세요</p>
           <p className="qa-left">{leftTxt} 남음</p>
           <button onClick={disarm}>알람 끄기</button>
         </div>

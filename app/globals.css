@@ -488,3 +488,4 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .qa-video iframe{width:100%;height:100%}
 .qa-big{font:800 1.4rem var(--sans);padding:18px 44px;border-radius:99px;border:0;background:#ff5a5a;color:#fff;cursor:pointer}
 .qt-alarm-link{margin:0 0 10px;text-align:right;font-size:.9rem}.qt-alarm-link a{color:var(--acc);font-weight:700}
+.qa-auto{font-weight:500 !important;font-size:.9rem;color:#aeb6c4}.qa-auto input{width:18px;height:18px}
