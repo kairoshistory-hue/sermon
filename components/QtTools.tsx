@@ -5,11 +5,12 @@ import Sheet from "./Sheet";
 import T from "./T";
 
 // 본문 보기(시트) · 원문 바로가기 · 맥체인 체크리스트(이 기기에 저장)
-// 두플러스 원문: 안드로이드는 두플러스 앱(com.duranno.durannoplus)을 열고, 앱이 없으면 웹으로
+// 두플러스 원문: 안드로이드는 두플러스 앱(com.duranno.durannoplus)으로 보냅니다.
+// 앱이 du.plus 링크를 받으면 앱이 바로 열리고, 아니면 Play 스토어의 두플러스 화면('열기' 버튼)으로 갑니다.
 const DUPLUS_PKG = "com.duranno.durannoplus";
 function duplusHref(web: string) {
   if (typeof navigator === "undefined" || !/Android/i.test(navigator.userAgent)) return web;
-  return `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${DUPLUS_PKG};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  return `intent://www.du.plus/#Intent;scheme=https;package=${DUPLUS_PKG};end`;
 }
 
 export default function QtTools({ passage, reading, date, link }: { passage: string; reading?: string[]; date: string; link?: string }) {
