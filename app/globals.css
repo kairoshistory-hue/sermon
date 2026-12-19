@@ -447,3 +447,17 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .gate-err{margin:8px 0 0;color:#d9534f;font-size:.85rem}
 .gate-btn{margin-top:16px;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#26337a,#3d4db0);color:#fff;font:700 1rem var(--sans);cursor:pointer}
 .gate-btn:disabled{opacity:.5}
+
+/* 큐티 */
+.qt .hero-row{margin-top:4px}
+.qt-body{font-size:1.02rem;line-height:1.85}
+.qt-body h2{font:800 1.1rem var(--sans);letter-spacing:-.02em;margin:1.4em 0 .4em;color:var(--acc)}
+.qt-body ol,.qt-body ul{padding-left:1.3em}.qt-body li{margin:.35em 0}
+.qt-body blockquote{margin:1em 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
+.mcc{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.mcc-list{display:flex;flex-wrap:wrap;gap:6px}
+.mcc-list button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:5px 12px;font:500 .85rem var(--sans);cursor:pointer}
+.mcc-list button.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+.qt-src{margin-top:18px}
+.qt-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.9rem}
+.qt-nav a{color:var(--acc);font-weight:600}

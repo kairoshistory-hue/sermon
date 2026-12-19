@@ -1,0 +1,39 @@
+"use client";
+import { useEffect, useState } from "react";
+import BiblePanel from "./BiblePanel";
+import Sheet from "./Sheet";
+import T from "./T";
+
+// 본문 보기(시트) · 원문 바로가기 · 맥체인 체크리스트(이 기기에 저장)
+export default function QtTools({ passage, reading, date, link }: { passage: string; reading?: string[]; date: string; link?: string }) {
+  const [open, setOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [done, setDone] = useState<string[]>([]);
+  const key = `qt-read-${date}`;
+  useEffect(() => { try { setDone(JSON.parse(localStorage.getItem(key) || "[]")); } catch {} }, [key]);
+  const toggle = (r: string) => {
+    const n = done.includes(r) ? done.filter((x) => x !== r) : [...done, r];
+    setDone(n); try { localStorage.setItem(key, JSON.stringify(n)); } catch {}
+  };
+  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1800); };
+  return (
+    <>
+      <div className="hero-row">
+        <button className="pbtn" onClick={() => setOpen(true)}><span>📖 {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
+        {link && <a className="yt" href={link} target="_blank" rel="noreferrer">🔗 <T ko="두플러스 원문" en="Full text" /></a>}
+      </div>
+      {reading && reading.length > 0 && (
+        <div className="mcc">
+          <span className="muted small"><T ko="맥체인 성경 읽기" en="M'Cheyne reading" /></span>
+          <div className="mcc-list">
+            {reading.map((r) => (
+              <button key={r} className={done.includes(r) ? "on" : ""} onClick={() => toggle(r)}>{done.includes(r) ? "☑" : "☐"} {r}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <Sheet open={open} title={passage} onClose={() => setOpen(false)}><BiblePanel passage={passage} onToast={say} /></Sheet>
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+}
