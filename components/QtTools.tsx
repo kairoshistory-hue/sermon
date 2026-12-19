@@ -5,10 +5,19 @@ import Sheet from "./Sheet";
 import T from "./T";
 
 // 본문 보기(시트) · 원문 바로가기 · 맥체인 체크리스트(이 기기에 저장)
+// 두플러스 원문: 안드로이드는 두플러스 앱(com.duranno.durannoplus)을 열고, 앱이 없으면 웹으로
+const DUPLUS_PKG = "com.duranno.durannoplus";
+function duplusHref(web: string) {
+  if (typeof navigator === "undefined" || !/Android/i.test(navigator.userAgent)) return web;
+  return `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${DUPLUS_PKG};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+}
+
 export default function QtTools({ passage, reading, date, link }: { passage: string; reading?: string[]; date: string; link?: string }) {
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [done, setDone] = useState<string[]>([]);
+  const [href, setHref] = useState(link);
+  useEffect(() => { if (link) setHref(duplusHref(link)); }, [link]);
   const key = `qt-read-${date}`;
   useEffect(() => { try { setDone(JSON.parse(localStorage.getItem(key) || "[]")); } catch {} }, [key]);
   const toggle = (r: string) => {
@@ -20,7 +29,7 @@ export default function QtTools({ passage, reading, date, link }: { passage: str
     <>
       <div className="hero-row">
         <button className="pbtn" onClick={() => setOpen(true)}><span>📖 {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
-        {link && <a className="yt" href={link} target="_blank" rel="noreferrer">🔗 <T ko="두플러스 원문" en="Full text" /></a>}
+        {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}>🔗 <T ko="두플러스 앱에서 보기" en="Open in Duplus" /></a>}
       </div>
       {reading && reading.length > 0 && (
         <div className="mcc">
