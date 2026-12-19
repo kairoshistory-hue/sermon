@@ -11,6 +11,7 @@ export default function QtHome() {
   const [today, ...rest] = all;
   return (
     <>
+      <p className="qt-alarm-link"><Link href="/qt/alarm">⏰ 큐티 알람 (자기 전에 켜 두기)</Link></p>
       <QtView qt={today} prev={rest[0]?.date} />
       {rest.length > 0 && (
         <>
