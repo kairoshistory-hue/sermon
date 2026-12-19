@@ -12,6 +12,8 @@ export type Qt = {
   hymn?: string;       // 새 70 피난처 있으니
   reading?: string[];  // 맥체인 성경 읽기
   link?: string;       // 원문(두플러스) 바로가기
+  youtube?: string;    // 영상 큐티 (유튜브 주소)
+  speaker?: string;    // 영상 인도자
   source?: string;     // 출처 표기
   content: string;     // 요약 · 묵상 포인트 (마크다운)
 };
@@ -33,6 +35,8 @@ export function readQt(date: string): Qt {
     hymn: data.hymn,
     reading: Array.isArray(data.reading) ? data.reading.map(String) : undefined,
     link: data.link,
+    youtube: data.youtube,
+    speaker: data.speaker,
     source: data.source,
     content,
   };
@@ -42,4 +46,9 @@ const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 export function qtDateLabel(date: string) {
   const [y, m, d] = date.split("-").map(Number);
   return `${date.replace(/-/g, ".")} ${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}요일`;
+}
+
+export function youtubeId(url?: string) {
+  const m = url?.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : undefined;
 }

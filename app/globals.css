@@ -461,3 +461,8 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .qt-src{margin-top:18px}
 .qt-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.9rem}
 .qt-nav a{color:var(--acc);font-weight:600}
+.qt-video{margin:4px 0 18px}
+.qt-video .eyebrow{margin:0 0 8px}
+.qt-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.qt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.qt-body h2 + p .ts{font-weight:700}
