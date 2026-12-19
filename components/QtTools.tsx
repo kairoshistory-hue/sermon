@@ -30,7 +30,7 @@ export default function QtTools({ passage, reading, date, link }: { passage: str
     <>
       <div className="hero-row">
         <button className="pbtn" onClick={() => setOpen(true)}><span>📖 {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
-        {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}>🔗 <T ko="두플러스 앱에서 보기" en="Open in Duplus" /></a>}
+        {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}>🔗 {href === link ? <T ko="두플러스 원문" en="Full text" /> : <T ko="두플러스 앱 열기 (스토어 경유)" en="Open Duplus app" />}</a>}
       </div>
       {reading && reading.length > 0 && (
         <div className="mcc">
