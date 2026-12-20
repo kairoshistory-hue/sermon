@@ -25,7 +25,7 @@ export function getAllSermons(): Sermon[] {
     .readdirSync(DIR)
     .filter((f) => f.endsWith(".md") && !f.endsWith(".summary.md") && !f.endsWith(".en.md"))
     .map((f) => readSermon(f.replace(/\.md$/, "")))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? 1 : -1) : a.date < b.date ? 1 : -1)); // 같은 날이면 2부가 1부보다 앞(최신)
 }
 
 export function readSermon(slug: string): Sermon {

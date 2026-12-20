@@ -1,5 +1,5 @@
 ---
-title: When Tears Become Love!
+title: When Tears Become Love! (1st Service)
 ---
 
 We are standing at the busiest threshold of the year. Only a few pages of the calendar are left, yet our schedules have grown thicker. Deadlines and year-end accounts, one gathering after another, and all the work of wrapping up the year pile up together. Christmas is a season of joy, but it can also become a frantic time. So people sometimes joke, "Why did the Lord come at such a hectic time of year?"

@@ -18,7 +18,7 @@ export function generateStaticParams() { return getAllSermons().map((s) => ({ sl
 export default function SermonPage({ params }: { params: { slug: string } }) {
   let s;
   try { s = readSermon(params.slug); } catch { notFound(); }
-  const mine = getAllSermons().filter((x) => x.church === s.church && seriesName(x.series) === seriesName(s.series)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const mine = getAllSermons().filter((x) => x.church === s.church && seriesName(x.series) === seriesName(s.series)).sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : a.date < b.date ? -1 : 1));
   const i = mine.findIndex((x) => x.slug === s.slug);
   const prev = i > 0 ? mine[i - 1] : undefined;
   const next = i >= 0 && i < mine.length - 1 ? mine[i + 1] : undefined;

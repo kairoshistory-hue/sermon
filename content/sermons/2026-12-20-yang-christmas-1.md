@@ -1,5 +1,5 @@
 ---
-title: 눈물이 사랑이 되다!
+title: 눈물이 사랑이 되다! (1부 예배)
 series: 성탄설교 (1)
 passage: 누가복음 4:17-19
 preacher: 양재경 목사

@@ -20,7 +20,7 @@ export default function SeriesPage({ params }: { params: { id: string; series: s
   const church = CHURCHES.find((c) => c.id === params.id);
   const name = fromSlug(params.series);
   if (!church) notFound();
-  const list = sermonItems().filter((s) => s.church === church.id && seriesName(s.series) === name).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const list = sermonItems().filter((s) => s.church === church.id && seriesName(s.series) === name).sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : a.date < b.date ? -1 : 1));
   if (list.length === 0) notFound();
   return (
     <>
