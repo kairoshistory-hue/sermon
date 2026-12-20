@@ -17,7 +17,7 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://sermon-six.ver
 
 // 영어판 표기
 export const PREACHER_EN: Record<string, string> = { 양재경: "Pastor Yang Jaekyung", 이재훈: "Pastor Lee Jaehoon", 정갑신: "Pastor Jeong Gapsin" };
-export const SERIES_EN: Record<string, string> = { "사사기 강해": "Judges Series", 특별설교: "Special Messages" };
+export const SERIES_EN: Record<string, string> = { "사사기 강해": "Judges Series", 특별설교: "Special Messages", 성탄설교: "Christmas Messages" };
 export const CHURCH_EN: Record<string, string> = { yongin: "Onnuri Church Yongin", seobinggo: "Onnuri Church Seobinggo" };
 export const SERVICE_EN: Record<string, string> = { "주일 1부 예배": "Sunday 1st Service", "주일 2부 예배": "Sunday 2nd Service", "2026 영적각성집회": "2026 Spiritual Awakening Conference" };
 
