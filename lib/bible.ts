@@ -2,19 +2,39 @@ export const BOOKS = "창세기 출애굽기 레위기 민수기 신명기 여�
 
 export type Ref = { code: number; book: string; chapter: number; ranges: [number, number][] };
 
-// "사사기 11:1-6, 29-35" → Ref  (한 장 안의 구절만 지원)
+export type Part = { chapter: number; ranges: [number, number][] };
+export type Refs = { code: number; book: string; parts: Part[] };
+
+// "사사기 11:1-6, 29-35" → Ref  (한 장 안의 구절)
 export function parsePassage(p?: string): Ref | null {
+  const r = parseParts(p);
+  if (!r) return null;
+  return { code: r.code, book: r.book, chapter: r.parts[0].chapter, ranges: r.parts[0].ranges };
+}
+
+// 장을 넘는 본문도 지원: "미가 4:6-5:1", "요한복음 3:16-4:2"  → 장별로 나눈 목록
+export function parseParts(p?: string): Refs | null {
   if (!p) return null;
-  const m = p.trim().match(/^(\S+)\s+(\d+)\s*:\s*(.+)$/);
+  const m = p.trim().replace(/[~–—]/g, "-").match(/^(\S+)\s+(\d+)\s*:\s*(.+)$/);
   if (!m) return null;
   const idx = BOOKS.indexOf(m[1]);
   if (idx < 0) return null;
+  const ch = Number(m[2]);
+  const cross = m[3].replace(/\s/g, "").match(/^(\d+)-(\d+):(\d+)$/);
+  if (cross) {
+    const [from, toCh, toV] = [Number(cross[1]), Number(cross[2]), Number(cross[3])];
+    if (!from || !toV || toCh <= ch) return null;
+    const parts: Part[] = [{ chapter: ch, ranges: [[from, 999]] }];
+    for (let c = ch + 1; c < toCh; c++) parts.push({ chapter: c, ranges: [[1, 999]] });
+    parts.push({ chapter: toCh, ranges: [[1, toV]] });
+    return { code: idx + 1, book: m[1], parts };
+  }
   const ranges = m[3].split(",").map((s) => {
     const [a, b] = s.trim().split("-").map((x) => parseInt(x, 10));
     return [a, b || a] as [number, number];
   });
   if (ranges.some(([a, b]) => !a || !b)) return null;
-  return { code: idx + 1, book: m[1], chapter: Number(m[2]), ranges };
+  return { code: idx + 1, book: m[1], parts: [{ chapter: ch, ranges }] };
 }
 
 export const OT_COUNT = 39;
