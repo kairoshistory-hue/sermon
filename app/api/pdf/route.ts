@@ -11,7 +11,8 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const path = u.searchParams.get("path") || "";
   if (!/^\/(sermons\/[\w-]+|church\/[\w-]+\/[^/?#]+)\/pdf$/.test(path)) return NextResponse.json({ error: "잘못된 주소" }, { status: 400 });
-  const mode = u.searchParams.get("mode") === "summary" ? "summary" : "full";
+  const m = u.searchParams.get("mode");
+  const mode = m === "summary" || m === "sermon" ? m : "full"; // full=설교+요약, sermon=설교만, summary=요약만
   const lang = u.searchParams.get("lang") === "en" ? "en" : "ko";
   const cols = u.searchParams.get("cols") === "2" ? "2" : "1";
   const name = (u.searchParams.get("name") || "sermon").replace(/[\\/:*?"<>|]/g, "").slice(0, 80) || "sermon";

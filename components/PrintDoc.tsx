@@ -41,7 +41,11 @@ const md = (s: string) => (
 );
 
 type QR = { qrWeb: string; qrYt?: string; ytUrl?: string };
-function Note({ it, lang, full, contact, qrs, first }: { it: Item; lang: "ko" | "en"; full: boolean; contact?: Contact; qrs: QR; first?: boolean }) {
+// PDF 구성: full = 설교+요약, sermon = 설교만, summary = 요약만
+type Mode = "full" | "sermon" | "summary";
+function Note({ it, lang, mode, contact, qrs, first }: { it: Item; lang: "ko" | "en"; mode: Mode; contact?: Contact; qrs: QR; first?: boolean }) {
+  const full = mode !== "summary"; // 설교 본문 포함
+  const notes = mode !== "sermon"; // 설교 노트(요약) 포함
   const t = L[lang];
   const useEn = lang === "en" && it.en;
   const b = useEn ? it.en! : it.ko;
@@ -63,7 +67,7 @@ function Note({ it, lang, full, contact, qrs, first }: { it: Item; lang: "ko" | 
       <h1 className="pd-title">{b.title}</h1>
       <p className="pd-key"><b>{t.key}:</b> {passage}{meta.length ? <> <i>|</i> {meta.join(" | ")}</> : null}</p>
       {full && <div className="pd-cols pd-body">{md(b.content)}</div>}
-      {(points || response) && (
+      {notes && (points || response) && (
         <div className={full ? "pd-notes" : ""}>
           {full && <h2 className="pd-notes-h">{lang === "en" ? "SERMON NOTES" : <>설교 노트 <small>SERMON NOTES</small></>}<span>{b.title}</span></h2>}
           <div className="pd-cols">
@@ -106,13 +110,15 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
   const qrs: QR = { qrWeb, qrYt, ytUrl };
   const hasEn = items.some((i) => i.en);
   const [lang, setLang] = useState<"ko" | "en">("ko");
-  const [full, setFull] = useState(true);
+  const [mode, setMode] = useState<Mode>("full");
+  const full = mode !== "summary";
   const [cols, setCols] = useState<1 | 2>(1); // 기본 1단 (어르신·아이들이 읽기 편하게)
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     let saved: string | null = null; try { saved = localStorage.getItem("lang"); } catch {}
     if (hasEn && (q.get("lang") === "en" || (!q.get("lang") && saved === "en"))) setLang("en");
-    if (q.get("mode") === "summary") setFull(false);
+    const m = q.get("mode");
+    if (m === "summary" || m === "sermon") setMode(m);
     if (q.get("cols") === "2") setCols(2);
   }, [hasEn]);
   const t = L[lang];
@@ -120,7 +126,7 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  useEffect(() => { setFile(null); setMsg(""); }, [lang, full, cols]);
+  useEffect(() => { setFile(null); setMsg(""); }, [lang, mode, cols]);
   const fileName = () => (document.title.replace(/ - Yongin Onnuri Church Sermon$/, "") || "설교").replace(/[\\/:*?"<>|]/g, "");
   const share = async (f: File) => {
     const nav = navigator as any;
@@ -137,7 +143,7 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
     setBusy(true); setMsg("PDF를 만드는 중입니다… (처음에는 10~20초쯤 걸릴 수 있습니다)");
     try {
       const name = fileName();
-      const r = await fetch(`/api/pdf?path=${encodeURIComponent(location.pathname.replace(/\/$/, ""))}&mode=${full ? "full" : "summary"}&lang=${lang}&cols=${cols}&name=${encodeURIComponent(name)}`);
+      const r = await fetch(`/api/pdf?path=${encodeURIComponent(location.pathname.replace(/\/$/, ""))}&mode=${mode}&lang=${lang}&cols=${cols}&name=${encodeURIComponent(name)}`);
       if (!r.ok) throw new Error(String(r.status));
       const f = new File([await r.blob()], `${name}.pdf`, { type: "application/pdf" });
       setFile(f);
@@ -151,8 +157,8 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
   useEffect(() => {
     const b = items[0];
     const name = book ? title : (lang === "en" && b.en ? b.en.title : b.ko.title);
-    document.title = `${name}${full ? "" : lang === "en" ? " (Summary)" : " (요약)"} - Yongin Onnuri Church Sermon`;
-  }, [lang, full, book, title, items]);
+    document.title = `${name}${mode === "summary" ? (lang === "en" ? " (Summary)" : " (요약)") : mode === "sermon" ? (lang === "en" ? " (Sermon)" : " (설교)") : ""} - Yongin Onnuri Church Sermon`;
+  }, [lang, mode, book, title, items]);
 
   return (
     <div className="pd-root">
@@ -165,8 +171,9 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
           </span>
         )}
         <span className="pd-seg">
-          <button className={full ? "on" : ""} onClick={() => setFull(true)}>요약+전문</button>
-          <button className={!full ? "on" : ""} onClick={() => setFull(false)}>요약만</button>
+          <button className={mode === "full" ? "on" : ""} onClick={() => setMode("full")}>설교+요약</button>
+          <button className={mode === "sermon" ? "on" : ""} onClick={() => setMode("sermon")}>설교만</button>
+          <button className={mode === "summary" ? "on" : ""} onClick={() => setMode("summary")}>요약만</button>
         </span>
         <span className="pd-seg">
           <button className={cols === 1 ? "on" : ""} onClick={() => setCols(1)}>1단 (큰 글씨)</button>
@@ -202,7 +209,7 @@ export default function PrintDoc({ items, book, contact, qrWeb, qrYt, ytUrl, bac
           </>
         )}
         {items.map((it, i) => (
-          <Note key={it.slug} it={it} lang={lang} full={full} first={!book && i === 0} qrs={qrs}
+          <Note key={it.slug} it={it} lang={lang} mode={mode} first={!book && i === 0} qrs={qrs}
             contact={!book ? contact : undefined} />
         ))}
         {book && <section className="pd-break pd-endpage"><ContactBand c={contact} lang={lang} {...qrs} big /></section>}
