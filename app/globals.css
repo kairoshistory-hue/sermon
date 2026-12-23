@@ -454,6 +454,10 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .qt-body h2{font:800 1.1rem var(--sans);letter-spacing:-.02em;margin:1.4em 0 .4em;color:var(--acc)}
 .qt-body ol,.qt-body ul{padding-left:1.3em}.qt-body li{margin:.35em 0}
 .qt-body blockquote{margin:1em 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
+.qt-body h3{font:700 1.04rem/1.5 var(--sans);letter-spacing:-.02em;margin:1.7em 0 .5em}
+.vbox{margin:.4em 0 1em;padding:12px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 12px 12px 0}
+.vbox p{margin:.25em 0}.vbox sup{color:var(--acc);font-weight:700;margin-right:4px}
+.vbox .vbox-ref{font:700 .85rem var(--sans);color:var(--acc);margin:0 0 .35em}
 .mcc{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .mcc-list{display:flex;flex-wrap:wrap;gap:6px}
 .mcc-list button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:5px 12px;font:500 .85rem var(--sans);cursor:pointer}
