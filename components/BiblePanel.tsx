@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { loadBible, V } from "@/lib/bibleClient";
 import { copyText, shareText, TOAST } from "@/lib/share";
@@ -32,8 +33,8 @@ export default function BiblePanel({ passage, onToast }: { passage: string; onTo
       {err && <p className="err">{err}</p>}
       {data && (
         <div className="actions">
-          <button onClick={async () => onToast((await copyText(bibleText())) ? "복사했습니다" : TOAST.failed)}>📋 복사</button>
-          <button className="kakao" onClick={async () => onToast(TOAST[await shareText(bibleText())])}>💬 카톡 공유</button>
+          <button onClick={async () => onToast((await copyText(bibleText())) ? "복사했습니다" : TOAST.failed)}><Icon name="copy" /> 복사</button>
+          <button className="kakao" onClick={async () => onToast(TOAST[await shareText(bibleText())])}><Icon name="chat" /> 카톡 공유</button>
         </div>
       )}
       {data && (

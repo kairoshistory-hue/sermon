@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import { notFound } from "next/navigation";
 import { getAllSermons, readSermon, readSummary, readEnglish } from "@/lib/sermons";
 import { churchOf } from "@/lib/churches";
@@ -25,7 +26,7 @@ export default function SermonPage({ params }: { params: { slug: string } }) {
   const church = churchOf(s.preacher, s.church);
   const metaKo = [church?.name, s.preacher ? `${cleanPreacher(s.preacher)} 목사` : "", s.service, s.date].filter(Boolean).join(" · ");
   const metaEn = [churchEn(church?.id, church?.name), preacherEn(s.preacher), serviceEn(s.service), dateEn(s.date)].filter(Boolean).join(" · ");
-  const eyebrow = <>📂 <T ko={s.series} en={seriesEn(s.series)} /></>;
+  const eyebrow = <><T ko={s.series} en={seriesEn(s.series)} /></>;
   return (
     <article className="paper">
       <header className="hero">
@@ -39,8 +40,8 @@ export default function SermonPage({ params }: { params: { slug: string } }) {
         {/* 2줄: 본문 구절 · 유튜브 · PDF */}
         <div className="hero-row">
           {s.passage && <PassageButton passage={s.passage} />}
-          {s.youtube && <a className="yt" href={s.youtube} target="_blank" rel="noreferrer">▶ <T ko="유튜브" en="YouTube" /></a>}
-          <Link className="yt" href={`/sermons/${s.slug}/pdf`}>📄 <T ko="PDF 카톡 보내기" en="Share PDF" /></Link>
+          {s.youtube && <a className="yt" href={s.youtube} target="_blank" rel="noreferrer"><Icon name="play" /> <T ko="유튜브" en="YouTube" /></a>}
+          <Link className="yt" href={`/sermons/${s.slug}/pdf`}><Icon name="file" /> <T ko="PDF 카톡 보내기" en="Share PDF" /></Link>
         </div>
         <p className="meta"><T ko={metaKo} en={metaEn} /></p>
         <SermonNav prev={prev} next={next} compact />

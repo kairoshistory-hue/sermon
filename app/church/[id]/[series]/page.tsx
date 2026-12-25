@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import T from "@/components/T";
 import { churchEn, seriesEn, sermonsEn } from "@/lib/i18n";
 import Link from "next/link";
@@ -25,10 +26,10 @@ export default function SeriesPage({ params }: { params: { id: string; series: s
   return (
     <>
       <Link href={church.id === "yongin" ? "/" : `/church/${church.id}`} className="back">← {church.id === "yongin" ? <T ko="홈" en="Home" /> : <T ko={church.name} en={churchEn(church.id, church.name)} />}</Link>
-      <h2 className="pagehead">📂 <T ko={name} en={seriesEn(name)} /> <span className="muted small"><T ko={`${list.length}편 · 1회부터`} en={`${sermonsEn(list.length)} · from part 1`} /></span></h2>
+      <h2 className="pagehead"><T ko={name} en={seriesEn(name)} /> <span className="muted small"><T ko={`${list.length}편 · 1회부터`} en={`${sermonsEn(list.length)} · from part 1`} /></span></h2>
       <div className="actchips">
-        <Link href={`/church/${church.id}/${params.series}/book`} className="actchip" title="목차와 페이지로 이어서 읽기">📖 <T ko="책으로 보기" en="Read as a book" /></Link>
-        <Link href={`/church/${church.id}/${params.series}/pdf`} className="actchip pdf" title="표지·목차가 있는 PDF로 저장·카톡 보내기">📄 <T ko="설교전체 PDF 만들기" en="PDF of all sermons" /></Link>
+        <Link href={`/church/${church.id}/${params.series}/book`} className="actchip" title="목차와 페이지로 이어서 읽기"><Icon name="book" /> <T ko="책으로 보기" en="Read as a book" /></Link>
+        <Link href={`/church/${church.id}/${params.series}/pdf`} className="actchip pdf" title="표지·목차가 있는 PDF로 저장·카톡 보내기"><Icon name="file" /> <T ko="설교전체 PDF 만들기" en="PDF of all sermons" /></Link>
       </div>
       <SermonList sermons={list} />
     </>

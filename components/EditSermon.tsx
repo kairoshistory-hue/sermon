@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useState } from "react";
 import Sheet from "./Sheet";
 
@@ -31,7 +32,7 @@ export default function EditSermon({ slug, content, summary }: { slug: string; c
     setBusy(true); setMsg("");
     try {
       const { ok, d } = await call({ slug, kind, body: texts[kind] });
-      if (ok) setMsg(d.unchanged ? "바뀐 내용이 없습니다." : "✅ 저장했습니다. 1~2분 뒤 사이트에 반영됩니다.");
+      if (ok) setMsg(d.unchanged ? "바뀐 내용이 없습니다." : "저장했습니다. 1~2분 뒤 사이트에 반영됩니다.");
       else { setMsg(d.error || "저장 실패"); if (d.needToken) setNoToken(true); }
     } catch { setMsg("인터넷 연결을 확인해 주세요."); } finally { setBusy(false); }
   };
@@ -40,7 +41,7 @@ export default function EditSermon({ slug, content, summary }: { slug: string; c
 
   return (
     <>
-      <button className="editbtn" onClick={() => setStep("pw")}>✏️ 오타 수정</button>
+      <button className="editbtn" onClick={() => setStep("pw")}><Icon name="edit" /> 오타 수정</button>
       <Sheet open={step === "pw"} title="수정 비밀번호" onClose={close}>
         <form className="edit-pw" onSubmit={(e) => { e.preventDefault(); check(); }}>
           <input type="password" inputMode="numeric" autoFocus placeholder="비밀번호" value={pw} onChange={(e) => setPw(e.target.value)} />

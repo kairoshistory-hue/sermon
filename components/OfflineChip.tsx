@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import T from "./T";
 import { getLang } from "@/lib/lang";
 import { useEffect, useState } from "react";
@@ -21,7 +22,7 @@ export default function OfflineChip({ slug, passage }: { slug: string; passage?:
   return (
     <>
       <button className={`editlink ${saved ? "saved" : ""}`} onClick={go} disabled={busy} title={saved ? "다시 저장하면 최신 내용으로 업데이트됩니다 / Tap again to update" : ""}>
-        {busy ? <T ko="저장 중…" en="Saving…" /> : saved ? <>✓<span className="offtxt"> <T ko="저장됨" en="Saved" /></span></> : <>📥<span className="offtxt"> <T ko="오프라인 저장" en="Save offline" /></span></>}
+        {busy ? <T ko="저장 중…" en="Saving…" /> : saved ? <><Icon name="check" /><span className="offtxt"> <T ko="저장됨" en="Saved" /></span></> : <><Icon name="save" /><span className="offtxt"> <T ko="오프라인 저장" en="Save offline" /></span></>}
       </button>
       {msg && <div className="toast" onClick={() => setMsg("")}>{msg}</div>}
     </>

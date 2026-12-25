@@ -13,7 +13,7 @@ export default function VerseBox({ passage }: { passage: string }) {
   }, [passage]);
   return (
     <div className="vbox">
-      <p className="vbox-ref">📖 {passage}{v?.name ? ` · ${v.name}` : ""}</p>
+      <p className="vbox-ref">{passage}{v?.name ? ` · ${v.name}` : ""}</p>
       {v?.verses.map((x) => <p key={`${x.c}-${x.n}`}><sup>{x.n}</sup>{x.text}</p>)}
       {!v && !err && <p className="muted small">불러오는 중…</p>}
       {err && <p className="muted small">본문을 불러오지 못했습니다. 위의 &lsquo;본문 보기&rsquo;를 눌러 주세요.</p>}

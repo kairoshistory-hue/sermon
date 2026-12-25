@@ -23,11 +23,11 @@ export default function ChurchBody({ churchId, latestExtra }: { churchId: string
           <h3 className="subhead"><T ko="가장 최근 설교" en="Latest sermon" /></h3>
           {latestExtra}
         </div>
-        <SermonList sermons={list.slice(0, 1)} />
+        <div className="latest"><SermonList sermons={list.slice(0, 1)} /></div>
       </>)}
       <h3 className="subhead"><T ko="설교 폴더" en="Sermon series" /></h3>
       {folders.length === 0 && <p className="muted"><T ko="아직 시리즈가 없습니다." en="No series yet." /></p>}
-      <div className="sfolders">
+      <div className="frows">
         {folders.map(([name, items]) => (
           <SeriesFolder key={name} href={`/church/${churchId}/${seriesSlug(name)}`} name={name} count={items.length} latest={items[0].date} />
         ))}

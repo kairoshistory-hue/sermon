@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cleanPreacher } from "@/lib/preachers";
@@ -42,9 +43,9 @@ export default function SearchBox({ items }: { items: Item[] }) {
   return (
     <>
       <div className="searchbar">
-        <span>🔍</span>
+        <Icon name="search" />
         <input ref={ref} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={E ? "Title, book, preacher, or word (e.g. Judges, Samuel)" : "제목, 성경, 설교자, 본문 단어 (예: 서원, 입다)"} />
-        {q && <button onClick={() => setQ("")} aria-label={E ? "Clear" : "지우기"}>✕</button>}
+        {q && <button onClick={() => setQ("")} aria-label={E ? "Clear" : "지우기"}><Icon name="close" /></button>}
       </div>
       {words.length > 0 && <p className="small muted">{E ? `${results.length} found` : `${results.length}편 찾음`}</p>}
       <div className="cards">

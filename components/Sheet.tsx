@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useEffect } from "react";
 
 export default function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
@@ -12,7 +13,7 @@ export default function Sheet({ open, title, onClose, children }: { open: boolea
     <>
       <div className="backdrop" onClick={onClose} />
       <div className="sheet" role="dialog" aria-label={title}>
-        <div className="sheet-head"><span className="grip" /><b>{title}</b><button className="x" onClick={onClose} aria-label="닫기">✕</button></div>
+        <div className="sheet-head"><span className="grip" /><b>{title}</b><button className="x" onClick={onClose} aria-label="닫기"><Icon name="close" /></button></div>
         <div className="sheet-body">{children}</div>
       </div>
     </>

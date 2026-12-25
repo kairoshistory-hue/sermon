@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import TabIcon from "./TabIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -133,9 +134,9 @@ export default function SermonReader({ content, summary, passage, title, lang = 
       <div className="dock">
         {listen && (
           <div className="player">
-            <button onClick={() => jump(-1)} aria-label="이전 문단">⏮</button>
-            <button className="play" onClick={toggle} aria-label={playing ? "일시정지" : "재생"}>{playing ? "⏸" : "▶"}</button>
-            <button onClick={() => jump(1)} aria-label="다음 문단">⏭</button>
+            <button onClick={() => jump(-1)} aria-label="이전 문단"><Icon name="back" /></button>
+            <button className="play" onClick={toggle} aria-label={playing ? "일시정지" : "재생"}>{playing ? <Icon name="pause" /> : <Icon name="play" />}</button>
+            <button onClick={() => jump(1)} aria-label="다음 문단"><Icon name="forward" /></button>
             <div className="rate">
               <button onClick={() => changeRate(-1)} aria-label="느리게">−</button>
               <span>{rate.toFixed(2).replace(/0$/, "")}×</span>
@@ -147,7 +148,7 @@ export default function SermonReader({ content, summary, passage, title, lang = 
               </select>
             )}
             <span className="cnt">{cur + 1}/{blocks.length}</span>
-            <button onClick={closePlayer} aria-label="닫기">✕</button>
+            <button onClick={closePlayer} aria-label="닫기"><Icon name="close" /></button>
           </div>
         )}
       </div>
@@ -162,8 +163,8 @@ export default function SermonReader({ content, summary, passage, title, lang = 
 
       {sel && (
         <div className="selbar" style={{ left: sel.x, top: sel.y }} onPointerDown={(e) => e.preventDefault()}>
-          <button onClick={async () => { flash((await copyText(sel.text)) ? tr("복사했습니다", "Copied") : TOAST.failed); }}>📋 {tr("복사", "Copy")}</button>
-          <button className="kakao" onClick={async () => { flash(TOAST[await shareText(sel.text + footer())]); }}>💬 {tr("카톡 공유", "Share")}</button>
+          <button onClick={async () => { flash((await copyText(sel.text)) ? tr("복사했습니다", "Copied") : TOAST.failed); }}><Icon name="copy" /> {tr("복사", "Copy")}</button>
+          <button className="kakao" onClick={async () => { flash(TOAST[await shareText(sel.text + footer())]); }}><Icon name="chat" /> {tr("카톡 공유", "Share")}</button>
         </div>
       )}
       {toast && <div className="toast">{toast}</div>}
@@ -171,8 +172,8 @@ export default function SermonReader({ content, summary, passage, title, lang = 
       <Sheet open={sheet === "bible"} title={passage ?? ""} onClose={() => setSheet("")}>{passage && <BiblePanel passage={passage} onToast={flash} />}</Sheet>
       <Sheet open={sheet === "sum"} title={tr("설교 요약", "Summary")} onClose={() => setSheet("")}>
         <div className="actions">
-          <button onClick={async () => flash((await copyText(summaryText() + footer())) ? tr("복사했습니다", "Copied") : TOAST.failed)}>📋 {tr("복사", "Copy")}</button>
-          <button className="kakao" onClick={async () => flash(TOAST[await shareText(summaryText() + footer())])}>💬 {tr("카톡 공유", "Share")}</button>
+          <button onClick={async () => flash((await copyText(summaryText() + footer())) ? tr("복사했습니다", "Copied") : TOAST.failed)}><Icon name="copy" /> {tr("복사", "Copy")}</button>
+          <button className="kakao" onClick={async () => flash(TOAST[await shareText(summaryText() + footer())])}><Icon name="chat" /> {tr("카톡 공유", "Share")}</button>
         </div>
         {summary ? <div className="md"><ReactMarkdown>{summary}</ReactMarkdown></div> : auto && (
           <div className="md">

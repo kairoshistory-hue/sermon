@@ -16,7 +16,6 @@ export default function ChurchPage({ params }: { params: { id: string } }) {
   return (
     <>
       <Link href="/" className="back">← <T ko="홈" en="Home" /></Link>
-      <div className="churchhead"><span className="logo-tile sm"><img src="/onnuri-logo.png" alt="" /></span></div>
       <h2 className="pagehead"><T ko={church.name} en={churchEn(church.id, church.name)} /> <span className="muted small"><T ko={`${list.length}편`} en={sermonsEn(list.length)} /></span></h2>
       <ChurchBody churchId={church.id} latestExtra={<OfflineAll items={list.map((x) => ({ slug: x.slug, passage: x.passage }))} />} />
     </>

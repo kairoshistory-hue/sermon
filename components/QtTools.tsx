@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import BiblePanel from "./BiblePanel";
 import Sheet from "./Sheet";
@@ -29,8 +30,8 @@ export default function QtTools({ passage, reading, date, link }: { passage: str
   return (
     <>
       <div className="hero-row">
-        <button className="pbtn" onClick={() => setOpen(true)}><span>📖 {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
-        {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}>🔗 {href === link ? <T ko="두플러스 원문" en="Full text" /> : <T ko="두플러스 앱 열기 (스토어 경유)" en="Open Duplus app" />}</a>}
+        <button className="pbtn" onClick={() => setOpen(true)}><span><Icon name="book" /> {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
+        {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}><Icon name="link" /> {href === link ? <T ko="두플러스 원문" en="Full text" /> : <T ko="두플러스 앱 열기 (스토어 경유)" en="Open Duplus app" />}</a>}
       </div>
       {reading && reading.length > 0 && (
         <div className="mcc">

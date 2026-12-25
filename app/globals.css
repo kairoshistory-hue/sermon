@@ -493,3 +493,135 @@ html:not([data-lang="en"]) .l-en{display:none!important}
 .qa-big{font:800 1.4rem var(--sans);padding:18px 44px;border-radius:99px;border:0;background:#ff5a5a;color:#fff;cursor:pointer}
 .qt-alarm-link{margin:0 0 10px;text-align:right;font-size:.9rem}.qt-alarm-link a{color:var(--acc);font-weight:700}
 .qa-auto{font-weight:500 !important;font-size:.9rem;color:#aeb6c4}.qa-auto input{width:18px;height:18px}
+
+/* ===== v18 디자인: 로고의 남색 하나, 평평한 면, 가는 선 =====
+   화면에만 적용합니다(인쇄·PDF 모양은 위의 규칙 그대로). */
+.i{flex:none;display:inline-block;vertical-align:-.22em}
+@media screen{
+:root{--bg:#fff;--card:#fff;--fg:#14171f;--mut:#666d7c;--line:#e4e6eb;--soft:#f4f5f8;--acc:#1f3a7d;--blue:#1f3a7d;--deep:#1b2f66;--hl:#fff3c4;--sh:none}
+main{padding-top:0}
+.appbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;padding:9px 20px;padding-top:calc(9px + env(safe-area-inset-top))}
+.appbar a{font-size:.88rem;font-weight:600;gap:9px}
+.appbar img{height:24px}
+
+/* 버튼·칩은 모두 같은 모양 */
+.yt,.pbtn,.editlink,.offall-btn,.actchip,.actions button,.navchips a,.navchips .off,.editbtn,.mcc-list button,.hero-row .yt{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg)!important;font:500 .85rem var(--sans);box-shadow:none}
+.pbtn,.actchip:first-child{background:var(--blue);border-color:var(--blue);color:#fff!important}
+.pbtn span{display:inline-flex;align-items:center;gap:6px}
+.pbtn i{background:none;color:inherit;opacity:.78;padding:0 0 0 9px;border-left:1px solid rgba(255,255,255,.35);border-radius:0;font-size:.78rem}
+.actchip.pdf{background:var(--card)}
+.actions button.kakao{background:#fee500;border-color:#fee500;color:#191600!important}
+.editlink.saved{border-color:var(--line);color:var(--acc)!important}
+.offall-btn{min-height:30px;padding:0 4px;border:0;background:none;color:var(--mut)!important;font-size:.8rem}
+.navchips .off{opacity:.4}
+.mcc-list button.on{border-color:var(--acc);color:var(--acc)!important}
+.langsw{border-radius:9px;background:var(--soft);padding:3px}
+.langsw button{border-radius:7px;font-weight:500}
+.langsw .on{box-shadow:0 1px 2px rgba(20,23,31,.14)}
+.eyebrow{background:none;padding:0;border-radius:0;font-size:.8rem;font-weight:600;color:var(--acc)}
+
+/* 메인 */
+.homehero{margin:26px 0 16px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--fg)}
+.homehero h1{margin:0;font-size:1.45rem;font-weight:700;line-height:1.35;letter-spacing:-.035em}
+.searchbar{border:0;background:var(--soft);border-radius:11px;padding:12px 14px;margin:0 0 8px;color:var(--mut)}
+.searchbar.link{color:var(--mut);font-size:.95rem}
+.searchbar:focus-within{outline:2px solid var(--acc)}
+.subrow{margin:22px 0 8px}
+.subhead,.testament{font-size:.95rem;font-weight:700;letter-spacing:-.02em;color:var(--fg);margin:30px 0 8px}
+.latest .card{background:var(--deep);color:#fff;padding:20px;border:0;border-radius:14px;gap:5px}
+.latest .card strong{font-size:1.35rem;line-height:1.35;letter-spacing:-.035em}
+.latest .card .eyebrow,.latest .card .ref,.latest .card .muted{color:#c3cee9}
+.latest .card .ref{color:#fff;margin:0 0 8px}
+.latest .card:active{background:var(--blue)}
+
+/* 설교 폴더: 작은 줄 목록 */
+.frows{border-top:1px solid var(--line)}
+.frow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--fg)}
+.frow:active{background:var(--soft)}
+.fic{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:9px;background:var(--soft);color:var(--acc);font-size:1.05rem}
+.fname{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fname strong{font-size:1rem;font-weight:600;letter-spacing:-.025em}
+.fname small{font-size:.8rem;color:var(--mut)}
+.fcount{font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.frow>.i{color:var(--mut);width:.95em}
+
+/* 설교·큐티 목록 */
+.cards{gap:0;border-top:1px solid var(--line)}
+.card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 2px;gap:2px}
+.card strong{font-size:1.06rem;font-weight:600;letter-spacing:-.03em}
+.card .ref{font-size:.88rem;color:var(--fg);margin:0}
+.latest .cards{border:0}
+.pagehead{font-size:1.45rem;font-weight:700;letter-spacing:-.035em;margin:24px 0 12px}
+.back+.pagehead{margin-top:10px}
+.back{margin-top:18px}
+.actchips{margin:0 0 18px}
+
+/* 읽는 화면: 상자를 없애고 글에 집중 */
+.paper{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:18px}
+.hero{padding:0 0 18px}
+.hero h1{font-size:1.6rem;font-weight:700;letter-spacing:-.04em;margin:.4em 0 .55em}
+.hero .meta{margin:.9em 0 0}
+.hero .navchips{margin:12px 0 0}
+.hero-top .editlink{min-height:28px;padding:0 8px;border:0;color:var(--mut)!important}
+.body h2,.qt-body h2{color:var(--fg);font-weight:700;letter-spacing:-.03em}
+.body h2{font-size:1.2em;margin:2em 0 .3em}
+.qt-body h2{font-size:1.24rem;margin:2.2em 0 .6em;padding-top:1.4em;border-top:1px solid var(--line)}
+.qt-body h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.qt-body h3{font-size:1.06rem;color:var(--acc)}
+.vbox,.body blockquote,.qt-body blockquote{border-left:0;border-radius:11px;background:var(--soft);padding:13px 16px}
+.qt-frame{border-radius:11px}
+.qt-alarm-link{margin:14px 0 0;text-align:right}
+.qt-alarm-link a{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-weight:500;color:var(--mut)}
+.sernav{gap:10px;margin-top:36px}
+.sernav a{border:0;border-radius:12px;padding:14px}
+.sernav strong{font-weight:600}
+.progress{height:2px;background:var(--acc)}
+
+/* 성경 66권 */
+.books{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.book{aspect-ratio:auto;min-height:54px;border:0;border-radius:9px;background:var(--soft);gap:1px}
+.book b{font-size:.98rem;font-weight:600}
+.book.has{background:var(--blue)}
+.book.has span{color:#d5def3}
+.book i{position:static;order:3;min-width:0;height:auto;padding:0;background:none;box-shadow:none;color:#fff;font:600 .72rem/1.2 var(--sans)}
+.book.has i::after{content:"편"}
+html[data-lang="en"] .book.has i::after{content:""}
+
+/* 하단 메뉴 */
+.tabbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabbar a,.tabbar button{gap:0;font-size:.72rem}
+.tabbar .ti,.tabbar a.on .ti,.tabbar button.on .ti{background:none;box-shadow:none;color:inherit}
+.tabbar a.on,.tabbar button.on{color:var(--acc);font-weight:700}
+.tabbar .on .ti svg{stroke-width:2}
+
+/* 시트·재생기 */
+.sheet{border-radius:16px 16px 0 0}
+.seg{border-radius:9px}.seg button{border-radius:7px}
+.seg button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(20,23,31,.16)}
+.player{border-radius:12px;box-shadow:0 4px 16px rgba(20,23,31,.14)}
+.player button{display:inline-flex;align-items:center;justify-content:center}
+.edit-pw button,.edit-save{background:var(--blue)}
+
+/* 입장 화면 */
+.gate{background:var(--deep)}
+.gate-card{border-radius:18px;box-shadow:none;background:#fff}
+.gate-logo{border:0;margin-bottom:6px}
+.gate h1{font-size:1.5rem;font-weight:700;color:#14171f}
+.gate .kicker{letter-spacing:0;text-transform:none;font-size:.85rem;color:#666d7c}
+.gate-in,.gate-btn{border-radius:11px}
+.gate-btn{background:#1f3a7d}
+}
+@media screen and (prefers-color-scheme:dark){
+:root{--bg:#101217;--card:#1a1d24;--fg:#e9ebf0;--mut:#99a0af;--line:#272b34;--soft:#1b1f27;--acc:#a9bff2;--blue:#2f4f9e;--deep:#1d316a;--hl:#3a3520}
+.edit-pw button,.edit-save{color:#fff}
+.seg button.on{background:#333945}
+}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.searchbar input::-webkit-search-cancel-button{display:none}
+@media screen{
+.pd-bar{background:#fff;backdrop-filter:none}
+.pd-seg{background:#f4f5f8;border-radius:9px}.pd-seg button{border-radius:7px}
+.pd-print,.pd-kakao{border-radius:9px}.pd-print{background:#1f3a7d}
+.bk-tools button,.bk-tools a{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 10px;font:600 .78rem/1.4 var(--sans)}
+.bk-tools button.on{background:var(--blue);color:#fff}
+}

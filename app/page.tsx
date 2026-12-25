@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import { sermonItems } from "@/lib/sermonIndex";
 import OfflineAll from "@/components/OfflineAll";
 import ChurchBody from "@/components/ChurchBody";
@@ -11,11 +12,9 @@ export default function Home() {
   return (
     <>
       <section className="homehero">
-        <p className="kicker">Yongin Onnuri Church</p>
-        <h1>Sermon</h1>
-        <p><T ko="말씀을 읽고, 듣고, 묵상합니다." en="Read, listen, and meditate on the Word." /></p>
+        <h1><T ko="말씀을 읽고, 듣고, 묵상합니다" en="Read, listen, and meditate on the Word" /></h1>
       </section>
-      <a href="/search" className="searchbar link"><span>🔍</span><span className="muted"><T ko="설교 찾기" en="Search sermons" /></span></a>
+      <a href="/search" className="searchbar link"><Icon name="search" /><span className="muted"><T ko="설교 찾기" en="Search sermons" /></span></a>
       <ChurchBody churchId={HOME_CHURCH} latestExtra={<OfflineAll items={mine.map((x) => ({ slug: x.slug, passage: x.passage }))} />} />
     </>
   );
