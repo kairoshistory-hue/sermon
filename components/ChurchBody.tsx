@@ -1,5 +1,6 @@
 import T from "./T";
 import SermonList from "./SermonList";
+import LatestCard from "./LatestCard";
 import SeriesFolder from "./SeriesFolder";
 import { sermonItems } from "@/lib/sermonIndex";
 import { seriesName, seriesSlug } from "@/lib/series";
@@ -23,7 +24,7 @@ export default function ChurchBody({ churchId, latestExtra }: { churchId: string
           <h3 className="subhead"><T ko="가장 최근 설교" en="Latest sermon" /></h3>
           {latestExtra}
         </div>
-        <div className="latest"><SermonList sermons={list.slice(0, 1)} /></div>
+        <LatestCard s={list[0]} />
       </>)}
       <h3 className="subhead"><T ko="설교 폴더" en="Sermon series" /></h3>
       {folders.length === 0 && <p className="muted"><T ko="아직 시리즈가 없습니다." en="No series yet." /></p>}

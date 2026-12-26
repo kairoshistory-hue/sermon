@@ -12,6 +12,7 @@ export default function Home() {
   return (
     <>
       <section className="homehero">
+        <p className="cname"><T ko="용인온누리교회" en="Yongin Onnuri Church" /></p>
         <h1><T ko="말씀을 읽고, 듣고, 묵상합니다" en="Read, listen, and meditate on the Word" /></h1>
       </section>
       <a href="/search" className="searchbar link"><Icon name="search" /><span className="muted"><T ko="설교 찾기" en="Search sermons" /></span></a>
