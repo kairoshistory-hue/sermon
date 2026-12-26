@@ -625,3 +625,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .bk-tools button,.bk-tools a{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 10px;font:600 .78rem/1.4 var(--sans)}
 .bk-tools button.on{background:var(--blue);color:#fff}
 }
+
+/* 메인 맨 위 교회 그림 */
+.scene{--s1:#a9c6ea;--s2:#fbe6c8;--halo:#fff3d6;--sun:#ffd98a;--m1:#a5b9d8;--m2:#6f8cbd;--m3:#35569a;--m4:#1b2f66;--tr:#23407f;--w:#fff;--w2:#e3e9f5;--rf:#1b2f66;--lt:#f2b544;--r1:#fff1d2;--r2:#f6dcaa;--t:#14234f;position:relative;height:250px;margin:0 -20px 18px;overflow:hidden}
+.scene svg{display:block;width:100%;height:100%}
+.scene .sky1{stop-color:var(--s1)}.scene .sky2{stop-color:var(--s2)}.scene .road1{stop-color:var(--r1)}.scene .road2{stop-color:var(--r2)}
+.scene .halo{fill:var(--halo);opacity:.55}.scene .sun{fill:var(--sun)}
+.scene .h1{fill:var(--m1)}.scene .h2{fill:var(--m2)}.scene .h3{fill:var(--m3)}.scene .h4{fill:var(--m4)}
+.scene .tree{fill:var(--tr)}.scene .wall{fill:var(--w)}.scene .wall2{fill:var(--w2)}.scene .roof{fill:var(--rf)}.scene .lit{fill:var(--lt)}
+.scene .cross{fill:none;stroke:var(--rf);stroke-width:3.4;stroke-linecap:round}
+.scene-t{position:absolute;left:20px;right:20px;top:22px;color:var(--t)}
+.scene-t h1{margin:0;font-size:1.75rem;font-weight:800;line-height:1.2;letter-spacing:-.045em}
+.scene-t p{margin:5px 0 0;font-size:.95rem;font-weight:500}
+@media(min-width:760px){.scene{height:300px;margin:18px 0 20px;border-radius:14px}.scene-t{left:28px;top:28px}.scene-t h1{font-size:2.1rem}}
+@media(prefers-color-scheme:dark){.scene{--s1:#0d1737;--s2:#3b4c86;--halo:#6d7db3;--sun:#f3dfb0;--m1:#34457a;--m2:#263767;--m3:#1b2a55;--m4:#101a38;--tr:#111c3e;--w:#dfe5f3;--w2:#b9c4de;--rf:#0f1838;--lt:#ffc65c;--r1:#8e94ae;--r2:#4a5788;--t:#fff}.scene .halo{opacity:.35}}
+/* 메인 맨 아래 교회 안내 */
+.cinfo{display:flex;gap:16px;align-items:flex-start;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.cinfo img{height:40px;width:auto;flex:none;margin-top:2px}
+.cinfo address{display:flex;flex-direction:column;gap:3px;min-width:0;font-style:normal;font-size:.85rem;line-height:1.5;color:var(--mut)}
+.cinfo strong{color:var(--fg);font-size:.95rem}
+.clinks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.clinks a{display:inline-flex;align-items:center;gap:5px;min-height:34px;font-weight:500}
+@media(prefers-color-scheme:dark){.cinfo img{filter:invert(1)}}
