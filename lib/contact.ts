@@ -4,7 +4,7 @@ export const CONTACT = {
   nameEn: "Yongin Onnuri Church",
   address: "경기도 용인시 처인구 양지읍 추계로 62 용인온누리교회",
   addressEn: "62 Chugye-ro, Yangji-eup, Cheoin-gu, Yongin-si, Gyeonggi-do, Korea",
-  tel: "031-331-8193",
+  tel: "031-331-8171",
   fax: "031-331-8168",
   web: "https://yi.onnuri.or.kr/",
   // 교회 유튜브 채널 주소를 넣으면 설교집 PDF의 유튜브 QR이 채널로 연결됩니다. (비워 두면 유튜브 검색 결과로 연결)
