@@ -7,7 +7,7 @@ import { getAllSermons } from "@/lib/sermons";
 
 export const metadata = {
   title: "Yongin Onnuri Church Sermon", description: "용인온누리교회 · 온누리교회 설교 원고", manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  icons: { icon: "/icon-sermon-192.png", apple: "/icon-sermon-180.png" },
   appleWebApp: { capable: true, title: "Onnuri Sermon", statusBarStyle: "default" as const },
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
