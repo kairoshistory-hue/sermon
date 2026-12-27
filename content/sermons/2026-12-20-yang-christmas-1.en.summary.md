@@ -33,6 +33,17 @@
 - An old man whose son has lain injured for three years after slipping on an overpass clears its steps every snowy day so no one else will be hurt. For him, it was a prayer for his son.
 - Love does not wait until every problem is solved. God does not waste our tears or our pain.
 
+#### Glossary
+
+- **Messiah** (Hebrew Mashiach): Means "anointed one," the Savior God promised to send. In Greek the word is "Christ" (John 1:41).
+- **Herod**: The king (Herod the Great) who ruled Judea with Rome's backing when Jesus was born. Afraid of losing his throne to the newborn king, he had the boys of Bethlehem two years old and under killed (Matthew 2:16).
+- **Public ministry**: The roughly three years from Jesus' baptism to the cross, when He taught, healed, and preached the gospel publicly.
+- **Synagogue**: The place where Jews gathered on the Sabbath to read Scripture, pray, and be taught. Jesus read from Isaiah in the synagogue of His hometown, Nazareth (Luke 4:16–21).
+- **Anointing**: In the Old Testament, oil was poured on the heads of kings, priests, and prophets to set them apart for God's work. For Jesus it refers to the Holy Spirit coming upon Him (Luke 4:18; Acts 10:38).
+- **Year of the Lord's favor**: Recalls the Year of Jubilee, when every fifty years debts were canceled, slaves set free, and sold land returned (Leviticus 25). Jesus declared that He came to bring that true freedom and restoration.
+- **Incarnation**: The Son of God taking on a human body and coming into the world. "The Word became flesh and dwelt among us" (John 1:14) confesses it.
+- **Kinsman-redeemer**: A close relative who bought back land a poor relative had sold, or carried on the family line of one at risk of dying out (Leviticus 25:25). Boaz became the kinsman-redeemer for the widow Ruth (Ruth 4).
+
 #### Today's Application
 
 - Examine whether I am waiting for the Jesus I want or the Jesus God sent.
