@@ -41,6 +41,17 @@
 - Like Mary's "Do whatever He tells you," the faith of the centurion and the two blind men, and the Canaanite woman who called Jesus "my master," faith binds our problems to the Lord and makes them His concern.
 - Any tree rooted by the stream will bear fruit. The cross is the Lord's declaration, "You have everything to do with Me."
 
+#### Glossary
+
+- **Elohim** (Hebrew): The most basic Old Testament name for God. "In the beginning God created the heavens and the earth" (Gen 1:1) uses Elohim, the Creator who made and rules the whole world.
+- **El Shaddai** (Hebrew): Means "God Almighty." God introduced Himself to Abraham with this name, "I am God Almighty" (Gen 17:1), the God whose power no one can withstand.
+- **Assyria and Babylon**: Great empires of the ancient Near East. Assyria destroyed the northern kingdom of Israel (722 BC), and Babylon destroyed Judah and Jerusalem (586 BC). Jeremiah prophesied during the Babylonian invasion.
+- **Asherah poles**: Wooden poles or images set up for Asherah, a Canaanite fertility goddess; a typical sign of Israel turning from God to idols.
+- **Jehoshaphat**: A king of Judah who relied on God and taught the people His law (2 Chronicles 17–20).
+- **Horses and chariots of fire**: God's army, seen by Elisha's servant when his eyes were opened as the Aramean army surrounded Dothan (2 Kings 6:17).
+- **Public ministry**: The roughly three years from Jesus' baptism to the cross, when He taught, healed, and preached the gospel publicly.
+- **Centurion**: A Roman army officer in command of about a hundred soldiers (Matthew 8:5–13).
+
 #### Today's Application
 
 - Identify the "Egypt" I refuse to let go of, open my hand, and take hold of God.
