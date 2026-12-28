@@ -36,7 +36,7 @@ export default function QtView({ qt, prev, next }: { qt: Qt; prev?: string; next
       {qt.source && <p className="muted small qt-src">{qt.source}</p>}
       <nav className="qt-nav">
         {prev ? <Link href={`/qt/${prev}`}>‹ {prev.replace(/-/g, ".")}</Link> : <span />}
-        <Link href="/qt"><T ko="목록" en="All" /></Link>
+        <a href={`/qt#cal-${qt.date.slice(0, 7)}`}><T ko="달력" en="Calendar" /></a>
         {next ? <Link href={`/qt/${next}`}>{next.replace(/-/g, ".")} ›</Link> : <span />}
       </nav>
     </article>

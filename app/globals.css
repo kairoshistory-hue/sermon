@@ -637,3 +637,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .lc-go{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff}
 .lcard:active{filter:brightness(1.12)}
 @media(prefers-color-scheme:dark){.lcard{background:radial-gradient(90% 130% at 100% 0,#3556a8 0,rgba(53,86,168,0) 62%),linear-gradient(165deg,#1c2f6b,#13214c)}}
+
+/* 큐티 달력 */
+.qt-alarm-link a+a{margin-left:16px}
+.qcal{margin-top:36px;scroll-margin-top:70px}
+.qcal-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+.qcal-head h3{margin:0;min-width:8.5em;text-align:center;font:700 1.1rem var(--sans);letter-spacing:-.03em}
+.qcal-head button{width:44px;height:44px;border:0;border-radius:9px;background:none;color:var(--acc);font-size:1.1rem;cursor:pointer}
+.qcal-head button:first-child{transform:scaleX(-1)}
+.qcal-head button:disabled{opacity:.25;cursor:default}
+.qcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.qcal-week{margin-bottom:4px;text-align:center;font-size:.76rem;color:var(--mut)}
+.qday{display:flex;flex-direction:column;align-items:center;min-height:68px;padding:5px 0;border-radius:9px;color:var(--mut);text-align:center;font-size:.7rem;line-height:1.35;letter-spacing:-.045em}
+.qday b{display:flex;align-items:center;justify-content:center;width:23px;height:23px;margin-bottom:2px;border-radius:50%;font-size:.84rem;font-weight:500;letter-spacing:0}
+.qday span{max-width:100%}
+.qday.has{background:var(--soft);color:var(--fg)}
+.qday.has b{font-weight:700;color:var(--acc)}
+.qday.has:active{background:var(--line)}
+.qday.today b{background:var(--blue);color:#fff}
+.qcal .cards{margin-top:22px}
+@media(max-width:350px){.qday{font-size:.62rem}}
+@media(min-width:600px){.qday{font-size:.82rem;min-height:78px}}
