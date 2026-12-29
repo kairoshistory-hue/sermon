@@ -73,15 +73,6 @@ export default function QtCalendar({ days }: { days: QtDay[] }) {
           );
         })}
       </div>
-      <div className="cards">
-        {month.map((q) => (
-          <Link key={q.date} href={`/qt/${q.date}`} prefetch={false} className="card">
-            <span className="eyebrow">{q.label}</span>
-            <strong>{q.title}</strong>
-            <span className="ref">{q.passage}</span>
-          </Link>
-        ))}
-      </div>
     </section>
   );
 }
