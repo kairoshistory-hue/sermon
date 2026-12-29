@@ -700,3 +700,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .intro-rows li span{flex:none;width:52px;color:var(--mut);font-weight:600}
 .intro-rows li.now{background:var(--hl)}
 .intro-note{margin:14px 0 0;font-size:.75rem;color:var(--mut);line-height:1.55}
+
+/* ── 성경 화면: 설교 | 소개 전환 ── */
+.btabs{display:flex;gap:4px;margin:4px 0 14px;padding:4px;border-radius:14px;background:var(--soft)}
+.btabs button{flex:1;padding:10px 6px;border:0;border-radius:11px;background:transparent;color:var(--mut);font:600 .95rem var(--sans);cursor:pointer}
+.btabs button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 4px rgba(20,40,90,.14)}
+.bookcard{margin:22px 0;padding:16px 16px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.bookcard h3{margin:0 0 10px;color:var(--acc)}
+.anchor{scroll-margin-top:70px}
+.bnav{display:flex;gap:10px;margin:0 0 20px}
+.bnav>*{flex:1}
+.bnav a{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}
+.bnav a.next{text-align:right}
+.bnav .dir{font-size:.78rem;color:var(--mut)}
+.books .book.info{background:var(--card);border:1px solid var(--line);color:var(--fg)}
+.books .book.info b{color:var(--acc)}
+.books .book.info span{color:var(--mut)}

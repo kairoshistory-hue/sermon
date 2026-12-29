@@ -21,3 +21,10 @@ export function bookInfoFor(passage?: string): BookInfo | null {
     intro: d.intro, notes: d.notes, extra: d.extra, videos: d.videos,
   };
 }
+
+// 책 번호(1~66)로 책 전체 자료 (성경별 소개 화면용, 표시할 장 없음)
+export function bookInfoByCode(code: number): BookInfo | null {
+  const d = (data as any[])[code - 1];
+  if (!d?.intro) return null;
+  return { book: BOOKS[code - 1], unit: code === 19 ? "편" : "장", chapters: [], intro: d.intro, notes: d.notes, extra: d.extra, videos: d.videos };
+}
