@@ -1,3 +1,4 @@
+import { parseRelated } from "./related";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -73,5 +74,6 @@ export function youtubeId(url?: string) {
 // 큐티 글에 쓰인 성경 구절(본문 + ```bible 상자) — 오프라인 저장용
 export function qtRefs(q: Qt): string[] {
   const boxes = Array.from(q.content.matchAll(/```bible\s*\n([^\n]+)\n```/g)).map((m) => m[1].trim());
-  return Array.from(new Set([q.passage, ...boxes].filter(Boolean)));
+  const related = q.content.split("\n").filter((l) => l.startsWith("- ")).map((l) => parseRelated(l.slice(2))?.passage ?? "");
+  return Array.from(new Set([q.passage, ...boxes, ...related].filter(Boolean)));
 }

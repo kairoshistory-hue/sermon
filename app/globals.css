@@ -716,3 +716,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .books .book.info{background:var(--card);border:1px solid var(--line);color:var(--fg)}
 .books .book.info b{color:var(--acc)}
 .books .book.info span{color:var(--mut)}
+
+/* 함께 읽을 말씀: 설명 + 성경 구절 */
+.qt-body ul:has(>.rel){list-style:none;padding-left:0}
+.qt-body ul>li.rel{margin:0 0 22px}
+.rel .rel-head{margin:0 0 6px}
+.rel .rel-head b{color:var(--acc);margin-right:4px}
+.rel .vbox{margin:0}
+.vbox-more{margin-top:6px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--acc);font:600 .82rem var(--sans);cursor:pointer}

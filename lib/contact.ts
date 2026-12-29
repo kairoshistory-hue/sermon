@@ -21,7 +21,7 @@ export const SERIES_EN: Record<string, string> = { "사사기 강해": "Judges S
 export const CHURCH_EN: Record<string, string> = { yongin: "Onnuri Church Yongin", seobinggo: "Onnuri Church Seobinggo" };
 export const SERVICE_EN: Record<string, string> = { "주일 1부 예배": "Sunday 1st Service", "주일 2부 예배": "Sunday 2nd Service", "2026 영적각성집회": "2026 Spiritual Awakening Conference" };
 
-const BOOKS_EN = "Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1_Samuel 2_Samuel 1_Kings 2_Kings 1_Chronicles 2_Chronicles Ezra Nehemiah Esther Job Psalms Proverbs Ecclesiastes Song_of_Songs Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matthew Mark Luke John Acts Romans 1_Corinthians 2_Corinthians Galatians Ephesians Philippians Colossians 1_Thessalonians 2_Thessalonians 1_Timothy 2_Timothy Titus Philemon Hebrews James 1_Peter 2_Peter 1_John 2_John 3_John Jude Revelation".split(" ").map((s) => s.replace(/_/g, " "));
+export const BOOKS_EN = "Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1_Samuel 2_Samuel 1_Kings 2_Kings 1_Chronicles 2_Chronicles Ezra Nehemiah Esther Job Psalms Proverbs Ecclesiastes Song_of_Songs Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matthew Mark Luke John Acts Romans 1_Corinthians 2_Corinthians Galatians Ephesians Philippians Colossians 1_Thessalonians 2_Thessalonians 1_Timothy 2_Timothy Titus Philemon Hebrews James 1_Peter 2_Peter 1_John 2_John 3_John Jude Revelation".split(" ").map((s) => s.replace(/_/g, " "));
 import { BOOKS } from "./bible";
 export function passageEn(p?: string) {
   if (!p) return "";

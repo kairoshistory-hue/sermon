@@ -31,7 +31,9 @@ function collect(): HTMLElement[] {
 }
 // 성경 구절 상자는 절 번호를 빼고 읽습니다.
 const textOf = (el: HTMLElement) =>
-  (el.classList.contains("vbox") ? el.innerText.replace(/^\s*\d+\s*/gm, "") : el.innerText).replace(/\s+/g, " ").trim();
+  (el.matches(".vbox,.rel")
+    ? Array.from(el.querySelectorAll("p")).map((p) => { const c = p.cloneNode(true) as HTMLElement; c.querySelectorAll("sup").forEach((s) => s.remove()); return c.textContent; }).join(". ").replace(/([.?!])\. /g, "$1 ")
+    : el.innerText).replace(/\s+/g, " ").trim();
 
 export default function QtListen() {
   const lang = useLang();
