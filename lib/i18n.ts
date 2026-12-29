@@ -32,3 +32,6 @@ export const sermonsEn = (n: number) => `${n} sermon${n === 1 ? "" : "s"}`;
 
 // 성경 66권 영어 약자 (BOOKS 순서)
 export const ABBR_EN = "Gen Ex Lev Num Deut Josh Judg Ruth 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezra Neh Est Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jon Mic Nah Hab Zeph Hag Zech Mal Mt Mk Lk Jn Acts Rom 1Co 2Co Gal Eph Phil Col 1Th 2Th 1Ti 2Ti Titus Phlm Heb Jas 1Pe 2Pe 1Jn 2Jn 3Jn Jude Rev".split(" ");
+
+// "사사기" → "Judges"
+export const bookNameEn = (book: string) => passageEn(`${book} x`).replace(/ x$/, "");

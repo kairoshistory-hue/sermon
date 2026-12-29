@@ -724,3 +724,27 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .rel .rel-head b{color:var(--acc);margin-right:4px}
 .rel .vbox{margin:0}
 .vbox-more{margin-top:6px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--acc);font:600 .82rem var(--sans);cursor:pointer}
+
+/* ── 성경 읽기 (장 고르기 · 번역본 나란히) ── */
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px}
+.chgrid a{display:flex;align-items:center;justify-content:center;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font-weight:600;font-size:.95rem}
+.intro-rows li.go{padding:0}
+.intro-rows li.go a{display:flex;gap:10px;flex:1;padding:8px;color:inherit}
+.intro-rows li.go a div{flex:1}
+.intro-rows li.go a i{font-style:normal;color:var(--acc)}
+.ch-note{margin:0 0 10px;color:var(--mut);font-size:.92rem}
+.chap-bar{position:sticky;top:calc(51px + env(safe-area-inset-top));z-index:5;margin:0 -4px 6px;padding:8px 4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.chap-vers{display:flex;gap:6px}
+.chap-vers button{flex:1;min-height:40px;padding:0 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);font:500 .88rem var(--sans);white-space:nowrap;cursor:pointer}
+.chap-vers button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.chap-tools{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.chap-tools select,.chap-tools button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:600 .88rem var(--sans);cursor:pointer}
+.chap-tools button{margin-left:6px}
+.chap-labels{display:grid;gap:12px;margin-top:8px;font-size:.76rem;font-weight:700;color:var(--acc)}
+.chap-text{line-height:1.8;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:22px}
+.chap-text.n2{line-height:1.68}.chap-text.n3{line-height:1.58}
+.chap-row{display:grid;column-gap:12px;padding:5px 0}
+.n2 .chap-row,.n3 .chap-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.n3 .chap-row,.chap-labels:has(>:nth-child(3)){column-gap:9px}
+.chap-row p{margin:0;min-width:0}
+.chap-row sup{color:var(--acc);font:700 .68em var(--sans);margin-right:4px}

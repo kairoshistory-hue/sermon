@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import Sheet from "./Sheet";
 import type { BookInfo } from "@/lib/bookInfo";
 
@@ -26,7 +27,7 @@ export default function BookIntro({ info }: { info: BookInfo | null }) {
 // 소개 창 내용 (설교·큐티의 소개 창, 성경별 소개 화면에서 함께 씀)
 export function BookIntroBody({ info, showNow = true, expand = false }: { info: BookInfo; showNow?: boolean; expand?: boolean }) {
   const [video, setVideo] = useState("");
-  const { unit, chapters, intro: x, notes, extra, videos } = info;
+  const { code, unit, chapters, intro: x, notes, extra, videos } = info;
   const now = (p: number, q: number) => chapters.some((c) => c >= p && c <= q);
   return (
         <div className="intro-body">
@@ -63,7 +64,8 @@ export function BookIntroBody({ info, showNow = true, expand = false }: { info: 
       {notes.length > 0 && (
         <details className="intro-more" open={expand}>
           <summary>장별 요약 ({notes.length}{unit})</summary>
-          <ol className="intro-rows">{notes.map((t, i) => <li key={i} className={now(i + 1, i + 1) ? "now" : ""}><span>{i + 1}{unit}</span><div>{t}</div></li>)}</ol>
+          <p className="muted small">장을 누르면 성경 본문을 볼 수 있습니다.</p>
+          <ol className="intro-rows">{notes.map((t, i) => <li key={i} className={`go${now(i + 1, i + 1) ? " now" : ""}`}><Link href={`/bible/${code}/${i + 1}`} prefetch={false}><span>{i + 1}{unit}</span><div>{t}</div><i>›</i></Link></li>)}</ol>
         </details>
       )}
       <p className="intro-note">저자와 연대는 전통적인 견해를 따른 대략의 내용이며, 학자마다 다르게 보기도 합니다.<br />장별 요약과 자세한 내용은 <a href="https://tyndaleopenresources.com" target="_blank" rel="noreferrer">Tyndale Open Study Notes</a>(© Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>)를 참고해 한국어로 새로 요약했고, 같은 조건으로 공개합니다. 영상은 바이블프로젝트 한국어 유튜브입니다.</p>

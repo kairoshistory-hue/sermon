@@ -27,7 +27,13 @@ export default function BookPage({ params }: { params: { book: string } }) {
       {list.length ? <SermonList sermons={list} showChurch /> : <p className="muted small"><T ko="아직 이 책으로 전한 설교가 없습니다." en="No sermons on this book yet." /></p>}
 
       {info && (
-        <section id="intro" className="bookcard anchor">
+        <section id="intro" className="anchor">
+          <h3 className="subhead"><T ko={`${BOOKS[code - 1]} 읽기`} en={`Read ${en}`} /></h3>
+          <div className="chgrid">{info.notes.map((_, i) => <Link key={i} href={`/bible/${code}/${i + 1}`} prefetch={false}>{i + 1}</Link>)}</div>
+        </section>
+      )}
+      {info && (
+        <section className="bookcard">
           <h3><T ko={`${BOOKS[code - 1]} 소개`} en={`About ${en}`} /></h3>
           <p className="l-en muted small" lang="en">This introduction is in Korean.</p>
           <BookIntroBody info={info} showNow={false} expand />

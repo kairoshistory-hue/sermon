@@ -5,7 +5,7 @@ import { BOOKS, parseParts } from "./bible";
 type Intro = { time: string; place: string; who: string; when: string; to: string; about: string; theme: string };
 type Extra = { flow: [number, number, string][]; people: string; ref: string; key: string };
 export type BookInfo = {
-  book: string; unit: string; chapters: number[];
+  code: number; book: string; unit: string; chapters: number[];
   intro: Intro; notes: string[]; extra: Extra | null; videos: [string, string, string][];
 };
 
@@ -16,7 +16,7 @@ export function bookInfoFor(passage?: string): BookInfo | null {
   const d = (data as any[])[r.code - 1];
   if (!d?.intro) return null;
   return {
-    book: BOOKS[r.code - 1], unit: r.code === 19 ? "편" : "장",
+    code: r.code, book: BOOKS[r.code - 1], unit: r.code === 19 ? "편" : "장",
     chapters: r.parts.map((p) => p.chapter),
     intro: d.intro, notes: d.notes, extra: d.extra, videos: d.videos,
   };
@@ -26,5 +26,5 @@ export function bookInfoFor(passage?: string): BookInfo | null {
 export function bookInfoByCode(code: number): BookInfo | null {
   const d = (data as any[])[code - 1];
   if (!d?.intro) return null;
-  return { book: BOOKS[code - 1], unit: code === 19 ? "편" : "장", chapters: [], intro: d.intro, notes: d.notes, extra: d.extra, videos: d.videos };
+  return { code, book: BOOKS[code - 1], unit: code === 19 ? "편" : "장", chapters: [], intro: d.intro, notes: d.notes, extra: d.extra, videos: d.videos };
 }
