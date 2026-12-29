@@ -664,3 +664,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .qt-listen .ti{display:inline-flex}
 .qt-listen svg{width:18px;height:18px}
 .qt-body .speaking{background:var(--hl);border-radius:8px;box-shadow:0 0 0 6px var(--hl)}
+
+/* 큐티 오프라인 저장 */
+.qcal-save{display:flex;justify-content:flex-end;margin:0 0 8px}
+.qt .hero-top .editlink{margin-left:auto}

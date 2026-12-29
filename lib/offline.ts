@@ -35,3 +35,20 @@ export async function saveHome() {
   const html = await res.clone().text();
   for (const a of new Set(html.match(/\/_next\/static\/[^"'\s\\)]+/g) ?? [])) { if (!(await cache.match(a))) { try { await put(cache, a); } catch {} } }
 }
+
+// ── 큐티 등 일반 페이지 저장 ──
+// url 페이지(HTML)와 JS/CSS, 성경 구절(passages)을 함께 저장합니다.
+export async function savePage(url: string, passages: string[] = []) {
+  const cache = await caches.open(CACHE);
+  const res = await put(cache, url);
+  const html = await res.clone().text();
+  const assets = Array.from(new Set(html.match(/\/_next\/static\/[^"'\s\\)]+/g) ?? []));
+  await Promise.all(assets.map(async (a) => { if (!(await cache.match(a))) { try { await put(cache, a); } catch {} } }));
+  for (const p of Array.from(new Set(passages.filter(Boolean)))) { try { await put(cache, `/api/bible?passage=${encodeURIComponent(p)}`); } catch {} }
+}
+export async function pagesSaved(urls: string[]) {
+  if (!canOffline()) return 0;
+  const c = await caches.open(CACHE);
+  const r = await Promise.all(urls.map((u) => c.match(u)));
+  return r.filter(Boolean).length;
+}

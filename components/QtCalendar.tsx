@@ -5,8 +5,9 @@ import Icon from "./Icon";
 import T from "./T";
 import { ABBR, BOOKS } from "@/lib/bible";
 import { ABBR_EN } from "@/lib/i18n";
+import { QtMonthSave } from "./QtOffline";
 
-export type QtDay = { date: string; title: string; passage: string; label: string };
+export type QtDay = { date: string; title: string; passage: string; label: string; refs?: string[] };
 
 const KO = ["일", "월", "화", "수", "목", "금", "토"];
 const EN = ["S", "M", "T", "W", "T", "F", "S"];
@@ -52,6 +53,7 @@ export default function QtCalendar({ days }: { days: QtDay[] }) {
 
   return (
     <section id="calendar" className="qcal">
+      <QtMonthSave ym={ym} days={month.map((d) => ({ date: d.date, refs: d.refs ?? [d.passage] }))} />
       <div className="qcal-head">
         <button onClick={() => setYm(addMonth(ym, -1))} disabled={ym <= first} aria-label="이전 달"><Icon name="chevron" /></button>
         <h3 aria-live="polite"><T ko={`${y}년 ${m}월`} en={`${MONTHS[m - 1]} ${y}`} /></h3>

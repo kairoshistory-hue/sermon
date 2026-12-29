@@ -69,3 +69,9 @@ export function youtubeId(url?: string) {
   const m = url?.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
   return m ? m[1] : undefined;
 }
+
+// 큐티 글에 쓰인 성경 구절(본문 + ```bible 상자) — 오프라인 저장용
+export function qtRefs(q: Qt): string[] {
+  const boxes = Array.from(q.content.matchAll(/```bible\s*\n([^\n]+)\n```/g)).map((m) => m[1].trim());
+  return Array.from(new Set([q.passage, ...boxes].filter(Boolean)));
+}
