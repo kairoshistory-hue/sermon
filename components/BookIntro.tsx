@@ -24,7 +24,7 @@ export default function BookIntro({ info }: { info: BookInfo | null }) {
   );
 }
 
-// 소개 창 내용 (설교·큐티의 소개 창, 성경별 소개 화면에서 함께 씀)
+// 소개 창 내용 (설교·큐티의 소개 창, 성경 읽기 화면에서 함께 씀)
 export function BookIntroBody({ info, showNow = true, expand = false }: { info: BookInfo; showNow?: boolean; expand?: boolean }) {
   const [video, setVideo] = useState("");
   const { code, unit, chapters, intro: x, notes, extra, videos } = info;

@@ -22,7 +22,7 @@ export function bookInfoFor(passage?: string): BookInfo | null {
   };
 }
 
-// 책 번호(1~66)로 책 전체 자료 (성경별 소개 화면용, 표시할 장 없음)
+// 책 번호(1~66)로 책 전체 자료 (성경 읽기 화면용, 표시할 장 없음)
 export function bookInfoByCode(code: number): BookInfo | null {
   const d = (data as any[])[code - 1];
   if (!d?.intro) return null;

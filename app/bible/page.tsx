@@ -35,7 +35,7 @@ export default function BiblePage() {
         {both(false)}
       </>}
       intro={<>
-        <p className="muted small"><T ko="책을 누르면 소개 글, 개요 영상(바이블프로젝트), 장별 요약을 볼 수 있습니다." en="Tap a book for its introduction, overview video, and chapter summaries (in Korean)." /></p>
+        <p className="muted small"><T ko="책을 누르면 성경 본문(개역개정·우리말성경·NIV)과 책 소개, 개요 영상, 장별 요약을 볼 수 있습니다." en="Tap a book to read it (NIV and Korean versions), with an introduction, overview video, and chapter summaries in Korean." /></p>
         {both(true)}
       </>}
     />
