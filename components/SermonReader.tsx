@@ -155,7 +155,7 @@ export default function SermonReader({ content, summary, passage, title, lang = 
 
       <nav className="tabbar">
         <Link href="/"><TabIcon name="sermon" />{tr("설교", "Sermons")}</Link>
-        {passage && <button className={sheet === "bible" ? "on" : ""} onClick={() => setSheet(sheet === "bible" ? "" : "bible")}><TabIcon name="bible" />{tr("성경", "Bible")}</button>}
+        <Link href="/bible"><TabIcon name="bible" />{tr("성경", "Bible")}</Link>
         <button className={sheet === "sum" ? "on" : ""} onClick={() => setSheet(sheet === "sum" ? "" : "sum")}><TabIcon name="summary" />{tr("요약", "Summary")}</button>
         <button className={listen ? "on" : ""} onClick={() => { if (!supported) return alert(tr("이 브라우저는 음성 읽기를 지원하지 않습니다.", "This browser does not support read-aloud.")); listen ? closePlayer() : start(0); }}><TabIcon name="listen" />{tr("듣기", "Listen")}</button>
         <button onClick={() => setSize((x) => (x >= 26 ? 16 : x + 2))}><TabIcon name="text" />{tr("글자", "Text")}</button>
