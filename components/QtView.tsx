@@ -6,6 +6,8 @@ import QtTools from "./QtTools";
 import VerseBox from "./VerseBox";
 import { Qt, qtDateLabel, qtDateLabelEn, qtRefs, youtubeId } from "@/lib/qt";
 import { QtDaySave } from "./QtOffline";
+import BookIntro from "./BookIntro";
+import { bookInfoFor } from "@/lib/bookInfo";
 
 // ```bible 블록은 성경 구절 상자로 바꿔 보여 줍니다. (영어판은 NIV)
 const parts = (lang: "ko" | "en") => ({
@@ -26,6 +28,7 @@ export default function QtView({ qt, prev, next }: { qt: Qt; prev?: string; next
         <div className="hero-top"><span className="eyebrow"><T ko={`오늘의 큐티 · ${qtDateLabel(qt.date)}`} en={`Daily QT · ${qtDateLabelEn(qt.date)}`} /></span><QtDaySave date={qt.date} refs={qtRefs(qt)} /></div>
         <h1><T ko={qt.title} en={qt.en?.title} /></h1>
         <QtTools passage={qt.passage} reading={qt.reading} date={qt.date} link={qt.link} />
+        <BookIntro info={bookInfoFor(qt.passage)} />
         {qt.hymn && <p className="meta"><T ko="오늘의 찬송" en="Hymn" /> · {qt.hymn}</p>}
       </header>
       {vid && (
