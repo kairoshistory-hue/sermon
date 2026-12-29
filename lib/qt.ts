@@ -16,7 +16,9 @@ export type Qt = {
   speaker?: string;    // 영상 인도자
   source?: string;     // 출처 표기
   content: string;     // 요약 · 묵상 포인트 (마크다운)
+  en?: QtEn;           // 영어판 (content/qt/YYYY-MM-DD.en.md)
 };
+export type QtEn = { title: string; speaker?: string; source?: string; content: string };
 
 export function getAllQt(): Qt[] {
   if (!fs.existsSync(DIR)) return [];
@@ -39,13 +41,28 @@ export function readQt(date: string): Qt {
     speaker: data.speaker,
     source: data.source,
     content,
+    en: readQtEn(date),
   };
+}
+
+function readQtEn(date: string): QtEn | undefined {
+  const f = path.join(DIR, `${date}.en.md`);
+  if (!fs.existsSync(f)) return undefined;
+  const { data, content } = matter(fs.readFileSync(f, "utf8"));
+  return { title: String(data.title ?? date), speaker: data.speaker, source: data.source, content };
 }
 
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 export function qtDateLabel(date: string) {
   const [y, m, d] = date.split("-").map(Number);
   return `${date.replace(/-/g, ".")} ${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}요일`;
+}
+
+const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function qtDateLabelEn(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${DAYS_EN[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${MON_EN[m - 1]} ${d}, ${y}`;
 }
 
 export function youtubeId(url?: string) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import BiblePanel from "./BiblePanel";
 import Sheet from "./Sheet";
 import T from "./T";
+import { passageEn } from "@/lib/i18n";
 
 // 본문 보기(시트) · 원문 바로가기 · 맥체인 체크리스트(이 기기에 저장)
 // 두플러스 원문: 안드로이드는 두플러스 앱(com.duranno.durannoplus)으로 보냅니다.
@@ -30,7 +31,7 @@ export default function QtTools({ passage, reading, date, link }: { passage: str
   return (
     <>
       <div className="hero-row">
-        <button className="pbtn" onClick={() => setOpen(true)}><span><Icon name="book" /> {passage}</span><i><T ko="본문 보기" en="Read" /></i></button>
+        <button className="pbtn" onClick={() => setOpen(true)}><span><Icon name="book" /> <T ko={passage} en={passageEn(passage)} /></span><i><T ko="본문 보기" en="Read" /></i></button>
         {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}><Icon name="link" /> {href === link ? <T ko="두플러스 원문" en="Full text" /> : <T ko="두플러스 앱 열기 (스토어 경유)" en="Open Duplus app" />}</a>}
       </div>
       {reading && reading.length > 0 && (

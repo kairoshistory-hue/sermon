@@ -4,6 +4,7 @@ import Link from "next/link";
 import Icon from "./Icon";
 import T from "./T";
 import { ABBR, BOOKS } from "@/lib/bible";
+import { ABBR_EN } from "@/lib/i18n";
 
 export type QtDay = { date: string; title: string; passage: string; label: string };
 
@@ -65,10 +66,11 @@ export default function QtCalendar({ days }: { days: QtDay[] }) {
           const cls = `qday${date === today ? " today" : ""}`;
           if (!q) return <span key={date} className={cls}><b>{i + 1}</b></span>;
           const [book, ref] = shortRef(q.passage);
+          const bi = BOOKS.indexOf(q.passage.trim().split(/\s+/)[0]);
           const cut = ref.indexOf("-") + 1;
           return (
             <Link key={date} href={`/qt/${date}`} prefetch={false} className={`${cls} has`} aria-label={`${q.label} ${q.passage} ${q.title}`}>
-              <b>{i + 1}</b><span>{book}</span><span>{ref.slice(0, cut)}<wbr />{ref.slice(cut)}</span>
+              <b>{i + 1}</b><span><T ko={book} en={bi >= 0 ? ABBR_EN[bi] : book} /></span><span>{ref.slice(0, cut)}<wbr />{ref.slice(cut)}</span>
             </Link>
           );
         })}
