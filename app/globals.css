@@ -658,3 +658,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .qcal .cards{margin-top:22px}
 @media(max-width:350px){.qday{font-size:.62rem}}
 @media(min-width:600px){.qday{font-size:.82rem;min-height:78px}}
+
+/* 큐티 듣기 */
+.qt-listen{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.qt-listen .ti{display:inline-flex}
+.qt-listen svg{width:18px;height:18px}
+.qt-body .speaking{background:var(--hl);border-radius:8px;box-shadow:0 0 0 6px var(--hl)}
