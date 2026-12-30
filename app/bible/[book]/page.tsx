@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BOOKS } from "@/lib/bible";
 import { sermonItems } from "@/lib/sermonIndex";
 import { bookInfoByCode } from "@/lib/bookInfo";
+import ReadAll from "@/components/ReadAll";
 import SermonList from "@/components/SermonList";
 import { BookIntroBody } from "@/components/BookIntro";
 
@@ -29,6 +30,7 @@ export default function BookPage({ params }: { params: { book: string } }) {
       {info && (
         <section id="intro" className="anchor">
           <h3 className="subhead"><T ko={`${BOOKS[code - 1]} 읽기`} en={`Read ${en}`} /></h3>
+          <ReadAll code={code} total={info.notes.length} unit={info.unit} />
           <div className="chgrid">{info.notes.map((_, i) => <Link key={i} href={`/bible/${code}/${i + 1}`} prefetch={false}>{i + 1}</Link>)}</div>
         </section>
       )}

@@ -10,7 +10,7 @@ const RATE = "bibleRate";
 const MINS = [5, 10, 30, 60];
 
 // 장을 넘겨도 이어지는 값: 이어 읽을 장, 타이머(min 분, left 남은 ms, at 재기 시작한 때)
-let resumeAt = "";
+let resume: { id: string; n: number } | null = null; // n: 시작할 절 (0이면 처음부터)
 const nap = { min: 0, left: 0, at: 0 };
 const napLeft = () => nap.left - (nap.at ? Date.now() - nap.at : 0);
 const napRun = (on: boolean) => { nap.left = napLeft(); nap.at = on && nap.min ? Date.now() : 0; };
@@ -29,12 +29,29 @@ function chunks(text: string): string[] {
   if (t) out.push(t);
   return out;
 }
+// 쭉 읽기 화면처럼 여러 장이 함께 있는 곳에서 쓰는 연결 고리
+export type ListenHost = {
+  row: (n: number) => HTMLElement | null;
+  visible: (el: HTMLElement | null) => boolean;
+  mark: (n: number) => void;                         // 읽는 절 표시 (0이면 지움)
+  follow: (n: number) => void;                       // 읽는 절이 보이게 화면을 옮김
+  first: () => { ch: number; n: number } | null;     // 지금 화면에 보이는 첫 절
+  jump: (ch: number, n: number) => string;           // 다른 장부터 읽기: 그 장의 id
+  turn: (dir: number, auto: boolean) => void;        // 앞뒤 장 (auto: 읽다가 저절로 넘어감)
+  active: (on: boolean) => void;
+  edge: (x: number) => boolean;                      // 책장을 넘기는 자리인지
+};
+// 화면을 손으로(버튼으로) 넘겼을 때: 잠시 따라가지 않습니다.
+export const holdFollow = () => dispatchEvent(new Event("bible-hold"));
+const unlock = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} };
+
 const row = (n: number) => document.querySelector<HTMLElement>(`.chap-row[data-v="${n}"]`);
 const topEdge = () => (document.querySelector(".chap-bar")?.getBoundingClientRect().bottom ?? 60);
 const bottomEdge = () => (document.querySelector(".bible-player")?.getBoundingClientRect().top ?? innerHeight);
 const visible = (el: HTMLElement | null) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= topEdge() - 2 && r.bottom <= bottomEdge() + 2; };
 
-export default function BibleListen({ id, verses, voice, title, version, prev, next, E }: {
+export default function BibleListen({ id, verses, voice, title, version, prev, next, E, ch = 0, host }: {
+  ch?: number; host?: ListenHost;
   id: string; verses: Verse[]; voice: "ko" | "en"; title: string; version: string; prev?: string; next?: string; E: boolean;
 }) {
   const router = useRouter();
@@ -45,13 +62,16 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
   const [menu, setMenu] = useState(false);
   const [, tick] = useState(0);
   const r = useRef({ run: 0, on: false, k: -1, rate: 1, touch: 0, watch: 0 as any, utt: null as any, lock: null as any });
-  const p = useRef({ verses, voice, title, next, E }); p.current = { verses, voice, title, next, E };
+  const h: ListenHost = host ?? {
+    row, visible,
+    mark: (n) => { document.querySelectorAll(".chap-row.now").forEach((e) => e.classList.remove("now")); if (n) row(n)?.classList.add("now"); },
+    follow: (n) => { const el = row(n); if (el && !visible(el)) scrollTo({ top: scrollY + el.getBoundingClientRect().top - topEdge() - 24, behavior: "smooth" }); },
+    first: () => null, jump: () => "", active: () => {}, edge: () => false,
+    turn: (d) => { const t = d < 0 ? prev : next; if (t) router.push(t); },
+  };
+  const p = useRef({ verses, voice, title, next, E, h, ch }); p.current = { verses, voice, title, next, E, h, ch };
   const napName = (m: number) => (E ? (m === 60 ? "1 hour" : `${m} min`) : m === 60 ? "1시간" : `${m}분`);
 
-  const mark = (n: number | null) => {
-    document.querySelectorAll(".chap-row.now").forEach((e) => e.classList.remove("now"));
-    if (n != null) row(n)?.classList.add("now");
-  };
   const cancel = () => { r.current.run++; clearTimeout(r.current.watch); if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
   // 읽는 동안 화면이 꺼지지 않게 합니다.
   const wake = (want: boolean) => {
@@ -88,29 +108,28 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
   }, [pause]);
 
   const speak = useCallback((i: number, announce: boolean) => {
-    const { verses, voice, title, next, E } = p.current, v = verses[i], c = r.current;
+    const { verses, voice, title, next, E, h } = p.current, v = verses[i], c = r.current;
     // 시간이 다 되어도 읽던 절은 끝까지 읽고 멈춥니다.
     if (nap.min && napLeft() <= 0) { const t = nap.min; nap.min = 0; nap.left = 0; pause(E ? "Timer finished." : `${t === 60 ? "1시간" : `${t}분`}이 지나 멈췄어요`); return; }
     if (!v) {
-      mark(null); c.k = -1; setK(-1);
-      if (next) { resumeAt = next; setInfo(E ? "Next chapter…" : "다음 장으로 넘어갑니다…"); router.push(next); }
-      else pause(E ? "Finished." : "끝까지 읽었어요.");
+      h.mark(0); c.k = -1; setK(-1);
+      if (next) { resume = { id: next, n: 0 }; setInfo(E ? "Next chapter…" : "다음 장으로 넘어갑니다…"); h.turn(1, true); }
+      else { pause(E ? "Finished." : "끝까지 읽었어요."); h.active(false); }
       return;
     }
-    c.k = i; setK(i); mark(v.n);
-    const el = row(v.n);
+    c.k = i; setK(i); h.mark(v.n);
     // 손으로 넘겨 보는 동안에는 잠시 따라가지 않습니다.
-    if (el && !visible(el) && Date.now() - c.touch > 6000) scrollTo({ top: scrollY + el.getBoundingClientRect().top - topEdge() - 24, behavior: "smooth" });
+    if (Date.now() - c.touch > 6000) h.follow(v.n);
     const parts = chunks(v.text).map((text) => ({ text, lang: voice as string }));
     if (announce) parts.unshift({ text: title, lang: voice });
     say(parts, () => speak(i + 1, false));
-  }, [pause, say, router]);
+  }, [pause, say]);
 
   const begin = useCallback((i: number) => {
     const E = p.current.E, c = r.current;
     if (!("speechSynthesis" in window)) { setInfo(E ? "Read-aloud is not supported here." : "이 브라우저는 읽어주기를 지원하지 않아요."); return; }
     const busy = speechSynthesis.speaking || speechSynthesis.pending;
-    cancel(); c.on = true; setOn(true); setInfo(""); napRun(true); wake(true);
+    cancel(); p.current.h.active(true); c.on = true; setOn(true); setInfo(""); napRun(true); wake(true);
     const run = c.run;
     if (busy) setTimeout(() => { if (run === c.run) speak(i, i === 0); }, 120); // 취소 직후 바로 읽으면 무시하는 브라우저가 있음
     else speak(i, i === 0); // 아이폰은 누른 순간 소리를 시작해야 함
@@ -120,12 +139,19 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     const c = r.current;
     if (c.on) { pause(E ? "Paused" : "멈췄어요"); return; }
     c.touch = 0;
-    if (c.k >= 0 && visible(row(verses[c.k]?.n))) { begin(c.k); return; }
-    const i = verses.findIndex((v) => visible(row(v.n))); // 지금 화면에 보이는 첫 절부터
+    if (c.k >= 0 && h.visible(h.row(verses[c.k]?.n))) { begin(c.k); return; }
+    const f = h.first(); // 지금 화면에 보이는 첫 절부터
+    if (f && f.ch !== ch) { from(f.ch, f.n); return; }
+    const i = f ? verses.findIndex((v) => v.n === f.n) : verses.findIndex((v) => h.visible(h.row(v.n)));
     begin(Math.max(0, i));
   };
-  const go = (href?: string) => { if (!href) return; if (r.current.on) resumeAt = href; cancel(); router.push(href); };
-  const back = () => { if (r.current.k > 1) { r.current.touch = 0; if (r.current.on) begin(0); else { r.current.k = 0; setK(0); mark(verses[0].n); scrollTo({ top: 0, behavior: "smooth" }); } } else go(prev); };
+  const from = (c: number, n: number) => { unlock(); resume = { id: p.current.h.jump(c, n), n }; };
+  const go = (d: number) => { const t = d < 0 ? prev : next; if (!t) return; if (r.current.on) resume = { id: t, n: 0 }; cancel(); h.turn(d, false); };
+  const back = () => {
+    if (r.current.k < 2) { go(-1); return; }
+    r.current.touch = 0;
+    if (r.current.on) begin(0); else { r.current.k = 0; setK(0); h.mark(verses[0].n); h.follow(verses[0].n); }
+  };
   const speed = (d: number) => {
     const n = Math.round(Math.min(2, Math.max(0.5, rate + d)) * 10) / 10;
     if (n === rate) return;
@@ -138,24 +164,26 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     try { const v = Number(localStorage.getItem(RATE)); if (v >= 0.5 && v <= 2) { setRate(v); r.current.rate = v; } } catch {}
     if ("speechSynthesis" in window) speechSynthesis.getVoices();
     // 앞 장에서 이어 읽던 중이면 바로 시작
-    if (resumeAt === id) begin(0);
-    resumeAt = "";
+    if (resume?.id === id) { const n = resume.n; begin(Math.max(0, n ? p.current.verses.findIndex((v) => v.n === n) : 0)); }
+    resume = null;
     const touch = () => { r.current.touch = Date.now(); };
     const tap = (e: MouseEvent) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>(".chap-row[data-v]");
-      if (!el || String(getSelection() || "")) return; // 글자를 골라 복사하는 중에는 제외
-      const i = p.current.verses.findIndex((v) => v.n === Number(el.dataset.v)); if (i >= 0) { r.current.touch = 0; begin(i); }
+      if (!el || String(getSelection() || "") || p.current.h.edge(e.clientX)) return; // 글자를 골라 복사하는 중에는 제외
+      const c = Number(el.closest<HTMLElement>("[data-ch]")?.dataset.ch || 0), n = Number(el.dataset.v);
+      if (c && c !== p.current.ch) { from(c, n); return; }
+      const i = p.current.verses.findIndex((v) => v.n === n); if (i >= 0) { r.current.touch = 0; begin(i); }
     };
     const vis = () => {
       if (document.visibilityState !== "visible" || !r.current.on) return;
       wake(true); if (r.current.k >= 0 && !speechSynthesis.speaking && !speechSynthesis.pending) begin(r.current.k);
     };
     const hide = () => { if (r.current.on) pause(); };
-    addEventListener("touchmove", touch, { passive: true }); addEventListener("wheel", touch, { passive: true });
+    addEventListener("touchmove", touch, { passive: true }); addEventListener("bible-hold", touch); addEventListener("wheel", touch, { passive: true });
     document.addEventListener("click", tap); document.addEventListener("visibilitychange", vis); addEventListener("pagehide", hide);
     const t = setInterval(() => tick((x) => x + 1), 5000);
     return () => {
-      removeEventListener("touchmove", touch); removeEventListener("wheel", touch);
+      removeEventListener("touchmove", touch); removeEventListener("bible-hold", touch); removeEventListener("wheel", touch);
       document.removeEventListener("click", tap); document.removeEventListener("visibilitychange", vis); removeEventListener("pagehide", hide);
       clearInterval(t); cancel(); r.current.on = false; napRun(false); wake(false);
     };
@@ -180,7 +208,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
       <div className="player bible-player">
         <button className="play" onClick={toggle} aria-label={on ? (E ? "Pause" : "읽어주기 멈춤") : (E ? "Read aloud" : "읽어주기 시작")}><Icon name={on ? "pause" : "play"} /></button>
         <button onClick={back} disabled={!prev && k < 1} aria-label={E ? "Previous chapter" : "앞 장"}><Icon name="back" /></button>
-        <button onClick={() => go(next)} disabled={!next} aria-label={E ? "Next chapter" : "다음 장"}><Icon name="forward" /></button>
+        <button onClick={() => go(1)} disabled={!next} aria-label={E ? "Next chapter" : "다음 장"}><Icon name="forward" /></button>
         <span className="bp-info" aria-live="off">{info || (k >= 0 ? <><b>{E ? `Verse ${verses[k]?.n}` : `${verses[k]?.n}절`}</b>{version}</> : <><b>{E ? "Listen" : "듣기"}</b>{version}</>)}</span>
         <button className={`nap${nap.min ? " on" : ""}`} onClick={() => setMenu(!menu)} aria-label={E ? "Sleep timer" : "읽기 타이머"}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></svg>
