@@ -1,4 +1,5 @@
 import T from "@/components/T";
+import MarksList from "@/components/MarksList";
 import BibleTabs from "@/components/BibleTabs";
 import { passageEn, ABBR_EN } from "@/lib/i18n";
 import Link from "next/link";
@@ -30,6 +31,7 @@ export default function BiblePage() {
   );
   return (
     <BibleTabs
+      marks={<MarksList />}
       sermons={<>
         <p className="muted small"><T ko="색이 있는 책을 누르면 그 책의 설교를 볼 수 있습니다. 숫자는 설교 수입니다." en="Tap a highlighted book to see its sermons. The number shows how many." /></p>
         {both(false)}

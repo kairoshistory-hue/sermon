@@ -6,6 +6,8 @@ const P = {
   pause: <path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth="3" />,
   back: <><path d="M18 6v12l-8-6z" fill="currentColor" /><path d="M6.5 6v12" /></>,
   forward: <><path d="M6 6v12l8-6z" fill="currentColor" /><path d="M17.5 6v12" /></>,
+  bookmark: <path d="M6.5 4h11v16l-5.5-4.3L6.500 20z" />,
+  heart: <path d="M12 20l-1.300-1.200C5.900 14.500 3 11.900 3 8.700 3 6.200 4.900 4.300 7.400 4.300c1.800 0 3.500.9 4.600 2.400 1.100-1.500 2.800-2.400 4.600-2.400 2.500 0 4.400 1.900 4.400 4.400 0 3.200-2.900 5.800-7.700 10.100z" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   file: <><path d="M6 3.8h8.2L18 7.6v12.6H6z" /><path d="M14 3.8v4h4M9 12.2h6M9 15.7h6" /></>,
   save: <path d="M12 4v11M7.5 10.8L12 15.3l4.5-4.5M4.5 19.5h15" />,

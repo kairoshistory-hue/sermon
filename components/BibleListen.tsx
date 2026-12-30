@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
+import { askMenu } from "./VerseMenu";
 
 // 성경 장 읽어 주기 (성경읽기 앱과 같은 방식)
 // 한 절씩 읽으며 표시하고 따라갑니다. 장이 끝나면 다음 장으로 넘어가 이어 읽습니다.
@@ -50,8 +51,8 @@ const topEdge = () => (document.querySelector(".chap-bar")?.getBoundingClientRec
 const bottomEdge = () => (document.querySelector(".bible-player")?.getBoundingClientRect().top ?? innerHeight);
 const visible = (el: HTMLElement | null) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= topEdge() - 2 && r.bottom <= bottomEdge() + 2; };
 
-export default function BibleListen({ id, verses, voice, title, version, prev, next, E, ch = 0, host }: {
-  ch?: number; host?: ListenHost;
+export default function BibleListen({ id, verses, voice, title, version, prev, next, E, ch = 0, host, label, chapter }: {
+  label: (n: number) => string; chapter: number; ch?: number; host?: ListenHost;
   id: string; verses: Verse[]; voice: "ko" | "en"; title: string; version: string; prev?: string; next?: string; E: boolean;
 }) {
   const router = useRouter();
@@ -174,6 +175,12 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
       if (c && c !== p.current.ch) { from(c, n); return; }
       const i = p.current.verses.findIndex((v) => v.n === n); if (i >= 0) { r.current.touch = 0; begin(i); }
     };
+    const play = (e: Event) => {
+      const { ch: c, n } = (e as CustomEvent).detail; r.current.touch = 0;
+      if (p.current.ch && c !== p.current.ch) { from(c, n); return; }
+      const i = p.current.verses.findIndex((v) => v.n === n); if (i >= 0) begin(i);
+    };
+    addEventListener("bible-play", play);
     const vis = () => {
       if (document.visibilityState !== "visible" || !r.current.on) return;
       wake(true); if (r.current.k >= 0 && !speechSynthesis.speaking && !speechSynthesis.pending) begin(r.current.k);
@@ -183,6 +190,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     document.addEventListener("click", tap); document.addEventListener("visibilitychange", vis); addEventListener("pagehide", hide);
     const t = setInterval(() => tick((x) => x + 1), 5000);
     return () => {
+      removeEventListener("bible-play", play);
       removeEventListener("touchmove", touch); removeEventListener("bible-hold", touch); removeEventListener("wheel", touch);
       document.removeEventListener("click", tap); document.removeEventListener("visibilitychange", vis); removeEventListener("pagehide", hide);
       clearInterval(t); cancel(); r.current.on = false; napRun(false); wake(false);
@@ -209,7 +217,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
         <button className="play" onClick={toggle} aria-label={on ? (E ? "Pause" : "읽어주기 멈춤") : (E ? "Read aloud" : "읽어주기 시작")}><Icon name={on ? "pause" : "play"} /></button>
         <button onClick={back} disabled={!prev && k < 1} aria-label={E ? "Previous chapter" : "앞 장"}><Icon name="back" /></button>
         <button onClick={() => go(1)} disabled={!next} aria-label={E ? "Next chapter" : "다음 장"}><Icon name="forward" /></button>
-        <span className="bp-info" aria-live="off">{info || (k >= 0 ? <><b>{E ? `Verse ${verses[k]?.n}` : `${verses[k]?.n}절`}</b>{version}</> : <><b>{E ? "Listen" : "듣기"}</b>{version}</>)}</span>
+        <span className="bp-info" aria-live="off">{info || (k >= 0 ? <button className="bp-mark" onClick={() => askMenu({ ch: chapter, n: verses[k].n })}><b>{label(verses[k]?.n)}</b>{E ? "Save · Share ›" : "저장·공유 ›"}</button> : <><b>{E ? "Listen" : "듣기"}</b>{version}</>)}</span>
         <button className={`nap${nap.min ? " on" : ""}`} onClick={() => setMenu(!menu)} aria-label={E ? "Sleep timer" : "읽기 타이머"}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></svg>
           {nap.min > 0 && <small>{E ? `${left}m` : `${left}분`}</small>}

@@ -6,6 +6,8 @@ import { loadBible, V } from "@/lib/bibleClient";
 import { useLang } from "@/lib/lang";
 import { useBiblePrefs, VERSIONS } from "@/lib/biblePrefs";
 import ChapterVerses from "./ChapterVerses";
+import VerseMenu, { askBookmark } from "./VerseMenu";
+import Icon from "./Icon";
 import BibleListen from "./BibleListen";
 import { bookNameEn } from "@/lib/i18n";
 
@@ -42,6 +44,7 @@ export default function ChapterReader({ code, book, chapter, total, unit, prev, 
           </select>
           <Link className="chap-all" href={`/bible/${code}/read?from=${chapter}`}>{E ? "Read on" : "쭉 읽기"}</Link>
           <span>
+            <button className="bmk" onClick={askBookmark} aria-label={E ? "Bookmark" : "책갈피 꽂기"}><Icon name="bookmark" /></button>
             <button onClick={() => size(-1)} aria-label={E ? "Smaller text" : "글자 작게"}>{E ? "A" : "가"}−</button>
             <button onClick={() => size(1)} aria-label={E ? "Larger text" : "글자 크게"}>{E ? "A" : "가"}+</button>
           </span>
@@ -51,10 +54,11 @@ export default function ChapterReader({ code, book, chapter, total, unit, prev, 
       {!data && !err && <p className="muted">{E ? "Loading…" : "불러오는 중…"}</p>}
       {err && <p className="muted">{E ? "Could not load this chapter. " : "성경 본문을 불러오지 못했습니다. "}<button className="vbox-more" onClick={() => setRetry(retry + 1)}>{E ? "Try again" : "다시 시도"}</button></p>}
       {data && (
-        <ChapterVerses data={data} sel={sel} fs={fs} />
+        <ChapterVerses code={code} ch={chapter} data={data} sel={sel} fs={fs} />
       )}
       {data && rv !== undefined && <BibleListen id={`/bible/${code}/${chapter}`} verses={data[rv].verses} voice={rv === 2 ? "en" : "ko"} version={VERSIONS[rv]}
-        title={rv === 2 ? `${bookNameEn(book)}, chapter ${chapter}.` : `${book} ${chapter}${unit}`} prev={prev} next={next} E={E} />}
+        title={rv === 2 ? `${bookNameEn(book)}, chapter ${chapter}.` : `${book} ${chapter}${unit}`} prev={prev} next={next} E={E} label={(n) => (E ? `Verse ${n}` : `${n}절`)} chapter={chapter} />}
+      <VerseMenu code={code} chapter={chapter} E={E} text={(_, n) => { for (const i of sel) { const x = data?.[i].verses.find((v) => v.n === n)?.text; if (x) return { x, v: i }; } return null; }} />
     </section>
   );
 }
