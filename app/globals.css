@@ -713,9 +713,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .bnav a{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}
 .bnav a.next{text-align:right}
 .bnav .dir{font-size:.78rem;color:var(--mut)}
-.books .book.info{background:var(--card);border:1px solid var(--line);color:var(--fg)}
-.books .book.info b{color:var(--acc)}
-.books .book.info span{color:var(--mut)}
 
 /* 함께 읽을 말씀: 설명 + 성경 구절 */
 .qt-body ul:has(>.rel){list-style:none;padding-left:0}
@@ -845,3 +842,18 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .mk>span button{min-height:38px;padding:0 10px;border:0;background:none;color:var(--mut);font:500 .86rem var(--sans);cursor:pointer}
 .mk-empty{padding:30px 8px;text-align:center;line-height:1.75;color:var(--mut);word-break:keep-all}
 .mk-note{margin-top:16px}
+
+/* ── 성경 읽기: 왼쪽 구약 | 오른쪽 신약 ── */
+.twocol{display:grid;grid-template-columns:1fr 1fr;margin:-2px 0 12px}
+.twocol section{min-width:0;padding-right:9px}
+.twocol section+section{padding:0 0 0 9px;border-left:1.5px solid var(--line)}
+.twocol h3{margin:0 0 5px;text-align:center;font-size:.96rem;line-height:1.35;color:var(--acc)}
+.twocol h3 small{color:var(--mut);font-weight:500;font-size:.78rem}
+.tbooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tbooks a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);line-height:1.15;overflow:hidden}
+.tbooks b{font-size:1rem;color:var(--acc)}
+.tbooks b .l-en{font-size:.86rem}
+.twocol h3 .l-en{font-size:.84rem}
+.tbooks span span,.tbooks a>span{white-space:nowrap}
+.tbooks a>span{font-size:.6rem;letter-spacing:-.04em;color:var(--mut)}
+@media(min-width:560px){.tbooks a{min-height:56px}.tbooks a>span{font-size:.78rem;letter-spacing:0}.twocol section{padding-right:16px}.twocol section+section{padding-left:16px}}
