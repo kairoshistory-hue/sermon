@@ -748,3 +748,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .n3 .chap-row,.chap-labels:has(>:nth-child(3)){column-gap:9px}
 .chap-row p{margin:0;min-width:0}
 .chap-row sup{color:var(--acc);font:700 .68em var(--sans);margin-right:4px}
+
+/* ── 성경 장 읽어 주기 ── */
+main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-inset-bottom))}
+.chap-row{cursor:pointer}
+.chap-row.now{background:var(--hl);box-shadow:0 0 0 5px var(--hl);border-radius:3px}
+.bible-player{gap:2px;padding:7px 10px}
+.bible-player button{padding:0 7px;min-height:40px}
+.bible-player button:disabled{opacity:.3}
+.bible-player .play{flex:none;margin-right:2px}
+.bp-info{flex:1;min-width:0;padding:0 4px;font-size:.74rem;line-height:1.35;color:var(--mut);word-break:keep-all}
+.bp-info b{display:block;color:var(--fg);font-size:.86rem}
+.nap{flex-direction:column;flex:none;line-height:1.1}
+.nap small{font-size:.66rem;font-weight:600}
+.bible-player .nap.on{color:var(--acc)}
+.bp-rate{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:9px}
+.bp-rate button{width:32px;padding:0;min-height:36px}
+.bp-rate b{min-width:36px;text-align:center;font-size:.78rem}
+.nap-menu{width:100%;max-width:560px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 4px 16px rgba(20,23,31,.14)}
+.nap-menu p{margin:0 0 8px;font-size:.84rem;color:var(--mut)}
+.nap-menu div{display:flex;gap:6px}
+.nap-menu button{flex:1;min-height:40px;padding:0 4px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:600 .86rem var(--sans);cursor:pointer;white-space:nowrap}
+.nap-menu button.on{background:var(--blue);border-color:var(--blue);color:#fff}

@@ -24,7 +24,7 @@ export default function ChapterPage({ params }: { params: { book: string; chapte
       <Link href={`/bible/${code}#intro`} className="back">← <T ko={`${book} 소개`} en={`About ${bookNameEn(book)}`} /></Link>
       <h2 className="pagehead"><T ko={`${book} ${ch}${info.unit}`} en={`${bookNameEn(book)} ${ch}`} /> <span className="muted small">/ {total}</span></h2>
       <p className="ch-note l-ko">{info.notes[ch - 1]}</p>
-      <ChapterReader key={`${code}-${ch}`} code={code} book={book} chapter={ch} total={total} unit={info.unit} />
+      <ChapterReader key={`${code}-${ch}`} code={code} book={book} chapter={ch} total={total} unit={info.unit} prev={prev?.href} next={next?.href} />
       <nav className="bnav">
         {prev ? <Link href={prev.href}><span className="dir">← <T ko="이전" en="Previous" /></span><strong><T ko={prev.ko} en={prev.en} /></strong></Link> : <span />}
         {next ? <Link href={next.href} className="next"><span className="dir"><T ko="다음" en="Next" /> →</span><strong><T ko={next.ko} en={next.en} /></strong></Link> : <span />}

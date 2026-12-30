@@ -3,13 +3,15 @@ import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loadBible, V } from "@/lib/bibleClient";
 import { getLang, useLang } from "@/lib/lang";
+import BibleListen from "./BibleListen";
+import { bookNameEn } from "@/lib/i18n";
 
 // 번역본 순서는 성경 API 순서와 같습니다: 개역개정 · 우리말성경 · NIV
 const VERSIONS = ["개역개정", "우리말성경", "NIV"];
 const KEY = "bibleVersions", FS = "bibleFs";
 
 // 한 장 읽기. 번역본을 여러 개 켜면 절끼리 줄을 맞춰 나란히 보여 줍니다. (켠 번역본과 글자 크기는 기억)
-export default function ChapterReader({ code, book, chapter, total, unit }: { code: number; book: string; chapter: number; total: number; unit: string }) {
+export default function ChapterReader({ code, book, chapter, total, unit, prev, next }: { code: number; book: string; chapter: number; total: number; unit: string; prev?: string; next?: string }) {
   const E = useLang() === "en";
   const router = useRouter();
   const [data, setData] = useState<V[] | null>(null);
@@ -45,6 +47,8 @@ export default function ChapterReader({ code, book, chapter, total, unit }: { co
 
   const nums = data ? Array.from(new Set(sel.flatMap((i) => data[i].verses.map((v) => v.n)))).sort((a, b) => a - b) : [];
   const text = (i: number, n: number) => data?.[i].verses.find((v) => v.n === n)?.text;
+  // 여러 번역본을 켜면 맨 앞(왼쪽) 번역본을 읽어 줍니다.
+  const rv = data ? sel.find((i) => data[i].verses.length) : undefined;
   const cols = { gridTemplateColumns: `repeat(${sel.length},minmax(0,1fr))` };
   return (
     <section className="chap">
@@ -68,12 +72,14 @@ export default function ChapterReader({ code, book, chapter, total, unit }: { co
       {data && (
         <div className={`chap-text n${sel.length}`} style={{ fontSize: fs * [1, 0.92, 0.82][sel.length - 1] }}>
           {nums.map((n) => (
-            <div key={n} className="chap-row" style={cols}>
+            <div key={n} data-v={n} className="chap-row" style={cols}>
               {sel.map((i) => <p key={i} lang={i === 2 ? "en" : "ko"}>{text(i, n) && <Fragment><sup>{n}</sup>{text(i, n)}</Fragment>}</p>)}
             </div>
           ))}
         </div>
       )}
+      {data && rv !== undefined && <BibleListen id={`/bible/${code}/${chapter}`} verses={data[rv].verses} voice={rv === 2 ? "en" : "ko"} version={VERSIONS[rv]}
+        title={rv === 2 ? `${bookNameEn(book)}, chapter ${chapter}.` : `${book} ${chapter}${unit}`} prev={prev} next={next} E={E} />}
     </section>
   );
 }
