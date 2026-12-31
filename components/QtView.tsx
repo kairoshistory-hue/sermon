@@ -3,44 +3,23 @@ import ReactMarkdown from "react-markdown";
 import Link from "next/link";
 import T from "./T";
 import QtTools from "./QtTools";
-import VerseBox from "./VerseBox";
-import { Qt, qtDateLabel, qtDateLabelEn, qtRefs, youtubeId } from "@/lib/qt";
+import { mdEn, mdKo } from "./qtMd";
+import { Qt, qtDateLabel, qtDateLabelEn, qtBookOf, qtRefs, youtubeId } from "@/lib/qt";
 import { QtDaySave } from "./QtOffline";
 import BookIntro from "./BookIntro";
-import { parseRelated } from "@/lib/related";
+import { bookNameEn } from "@/lib/i18n";
 import { bookInfoFor } from "@/lib/bookInfo";
-
-// ```bible 블록은 성경 구절 상자로 바꿔 보여 줍니다. (영어판은 NIV)
-const parts = (lang: "ko" | "en") => ({
-  pre({ children }: any) {
-    const c = Array.isArray(children) ? children[0] : children;
-    if (c?.props?.className === "language-bible") return <VerseBox passage={String(c.props.children).trim()} lang={lang} />;
-    return <pre>{children}</pre>;
-  },
-  // "함께 읽을 말씀": 구절 · 설명 아래에 실제 성경 구절(개역개정 / 영어판은 NIV)을 붙입니다.
-  li({ children }: any) {
-    const c = Array.isArray(children) ? (children.length === 1 ? children[0] : null) : children;
-    const r = typeof c === "string" ? parseRelated(c) : null;
-    if (!r) return <li>{children}</li>;
-    return (
-      <li className="rel">
-        <p className="rel-head"><b>{r.label}</b> {r.desc}</p>
-        <VerseBox passage={r.passage} lang={lang} related />
-      </li>
-    );
-  },
-});
-const mdKo = parts("ko");
-const mdEn = parts("en");
 
 export default function QtView({ qt, prev, next }: { qt: Qt; prev?: string; next?: string }) {
   const vid = youtubeId(qt.youtube);
+  const bk = qtBookOf(qt.passage);
   return (
     <article className="paper qt">
       <header className="hero">
         <div className="hero-top"><span className="eyebrow"><T ko={`오늘의 큐티 · ${qtDateLabel(qt.date)}`} en={`Daily QT · ${qtDateLabelEn(qt.date)}`} /></span><QtDaySave date={qt.date} refs={qtRefs(qt)} /></div>
         <h1><T ko={qt.title} en={qt.en?.title} /></h1>
         <QtTools passage={qt.passage} reading={qt.reading} date={qt.date} link={qt.link} />
+        {bk && <Link className="qb-link" href={`/qt/book/${bk.code}?d=${qt.date}`}><Icon name="book" /> <T ko={`${bk.book} 큐티 이어 읽기`} en={`Read all ${bookNameEn(bk.book)} QTs`} /> <small><T ko={`${bk.n}일치`} en={`${bk.n} days`} /></small></Link>}
         <BookIntro info={bookInfoFor(qt.passage)} />
         {qt.hymn && <p className="meta"><T ko="오늘의 찬송" en="Hymn" /> · {qt.hymn}</p>}
       </header>

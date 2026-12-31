@@ -1,4 +1,5 @@
 import { parseRelated } from "./related";
+import { parseParts } from "./bible";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -76,4 +77,24 @@ export function qtRefs(q: Qt): string[] {
   const boxes = Array.from(q.content.matchAll(/```bible\s*\n([^\n]+)\n```/g)).map((m) => m[1].trim());
   const related = q.content.split("\n").filter((l) => l.startsWith("- ")).map((l) => parseRelated(l.slice(2))?.passage ?? "");
   return Array.from(new Set([q.passage, ...boxes, ...related].filter(Boolean)));
+}
+
+// ── 책별 이어 읽기: 떨어져 있는 날짜의 큐티를 성경 책별로 묶어 장·절 순서로 놓습니다. (이틀치부터)
+export type QtBookGroup = { code: number; book: string; from: number; to: number; latest: string; days: Qt[] };
+export function getQtBooks(): QtBookGroup[] {
+  const m = new Map<number, { q: Qt; at: number; from: number; to: number; book: string }[]>();
+  for (const q of getAllQt()) {
+    const r = parseParts(q.passage); if (!r || !r.parts.length) continue;
+    const a = r.parts[0], b = r.parts[r.parts.length - 1];
+    const at = a.chapter * 1000 + (a.ranges[0]?.[0] ?? 0);
+    m.set(r.code, [...(m.get(r.code) ?? []), { q, at, from: a.chapter, to: b.chapter, book: r.book }]);
+  }
+  return Array.from(m, ([code, l]) => {
+    l.sort((x, y) => x.at - y.at || (x.q.date < y.q.date ? -1 : 1));
+    return { code, book: l[0].book, from: Math.min(...l.map((x) => x.from)), to: Math.max(...l.map((x) => x.to)), latest: l.map((x) => x.q.date).sort().pop()!, days: l.map((x) => x.q) };
+  }).filter((g) => g.days.length > 1).sort((a, b) => (a.latest < b.latest ? 1 : -1));
+}
+export function qtBookOf(passage: string) {
+  const code = parseParts(passage)?.code, g = code ? getQtBooks().find((x) => x.code === code) : undefined;
+  return g ? { code: g.code, book: g.book, n: g.days.length } : null;
 }

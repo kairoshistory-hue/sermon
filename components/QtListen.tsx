@@ -3,37 +3,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import TabIcon from "./TabIcon";
 import { useLang } from "@/lib/lang";
+import { blocksOf, chunk, textOf } from "@/lib/qtSpeech";
 
 // 큐티 본문 읽어 주기(설교 '듣기'와 같은 방식).
 // 화면에 보이는 언어의 본문(.qt-body)을 문단별로 읽고, 읽는 문단을 표시합니다.
 // 성경 구절 상자(.vbox)도 불러온 구절 그대로 읽습니다.
 const RATES = [0.7, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 
-function chunk(text: string, max = 130): string[] {
-  const out: string[] = []; let cur = "";
-  for (const s of text.split(/(?<=[.?!”"])\s+/)) {
-    if ((cur + " " + s).trim().length > max && cur) { out.push(cur); cur = s; } else cur = (cur + " " + s).trim();
-  }
-  if (cur) out.push(cur);
-  return out.flatMap((c) => (c.length > 220 ? c.match(/.{1,200}(\s|$)/g)!.map((x) => x.trim()) : [c]));
-}
-
 // 지금 보이는 본문에서 읽을 문단(요소) 목록
 function collect(): HTMLElement[] {
   const body = Array.from(document.querySelectorAll<HTMLElement>(".qt-body")).find((e) => e.offsetParent !== null);
-  if (!body) return [];
-  const out: HTMLElement[] = [];
-  for (const el of Array.from(body.children) as HTMLElement[]) {
-    if (el.tagName === "OL" || el.tagName === "UL") out.push(...(Array.from(el.children) as HTMLElement[]));
-    else if (el.tagName !== "HR") out.push(el);
-  }
-  return out.filter((e) => e.innerText.trim());
+  return body ? blocksOf(body).filter((e) => e.innerText.trim()) : [];
 }
-// 성경 구절 상자는 절 번호를 빼고 읽습니다.
-const textOf = (el: HTMLElement) =>
-  (el.matches(".vbox,.rel")
-    ? Array.from(el.querySelectorAll("p")).map((p) => { const c = p.cloneNode(true) as HTMLElement; c.querySelectorAll("sup").forEach((s) => s.remove()); return c.textContent; }).join(". ").replace(/([.?!])\. /g, "$1 ")
-    : el.innerText).replace(/\s+/g, " ").trim();
 
 export default function QtListen() {
   const lang = useLang();

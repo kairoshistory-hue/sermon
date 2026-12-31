@@ -857,3 +857,30 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .tbooks span span,.tbooks a>span{white-space:nowrap}
 .tbooks a>span{font-size:.6rem;letter-spacing:-.04em;color:var(--mut)}
 @media(min-width:560px){.tbooks a{min-height:56px}.tbooks a>span{font-size:.78rem;letter-spacing:0}.twocol section{padding-right:16px}.twocol section+section{padding-left:16px}}
+
+/* ── 큐티 책별 이어 읽기 ── */
+.qbooks{margin:26px 0 30px}
+.qbooks h3{margin:0 0 4px;font-size:1.05rem}
+.qbook{display:flex;align-items:center;gap:7px;padding:11px 0;border-bottom:1px solid var(--line)}
+.qbook p{flex:1;min-width:0;margin:0;line-height:1.4}
+.qbook p b{font-size:1.02rem;color:var(--acc)}
+.qbook p small{display:block;color:var(--mut);font-size:.8rem}
+.qbook p i{display:block;font-style:normal;color:var(--acc)}
+.qbook a{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:42px;padding:0 14px;border-radius:10px;background:var(--blue);color:#fff;font:600 .88rem var(--sans)}
+.qb-link{display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--acc);font-weight:600;font-size:.9rem}
+.qb-link small{margin-left:auto;color:var(--mut);font-weight:500}
+.qb-name{flex:1;min-width:0;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;color:var(--mut)}
+.qb .wb-scroll section+section{margin-top:34px;padding-top:30px;border-top:2px solid var(--line)}
+.qb-head{margin:0 0 1.4em}
+.qb-head .qb-ref{margin:0;color:var(--acc);font-weight:700;font-size:.92em}
+.qb-head h2{margin:.2em 0 .3em;font-size:1.42em;line-height:1.35;letter-spacing:-.03em;word-break:keep-all}
+.qb-head .qb-date{margin:0;font-size:.8em;color:var(--mut)}
+.qb-head a{color:var(--acc);font-weight:600}
+.qb .qt-body{font-size:1em;word-break:keep-all;overflow-wrap:anywhere}
+.qb .qt-body h2{font-size:1.18em}.qb .qt-body h3{font-size:1.04em}
+.qb .qt-body h2,.qb .qt-body h3,.qb .rel-head{break-after:avoid}
+.qb .vbox-ref{font-size:.84em;break-after:avoid}
+.qb .vbox{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.qb .wb-flow p,.qb .wb-flow li{orphans:2;widows:2}
+.qb .qb-head.speaking{background:var(--hl);border-radius:8px;box-shadow:0 0 0 6px var(--hl)}
+.qb-end{max-width:760px;margin:34px auto 10px;padding:16px;border-radius:12px;background:var(--soft);text-align:center;font-size:.9em;color:var(--mut);word-break:keep-all}

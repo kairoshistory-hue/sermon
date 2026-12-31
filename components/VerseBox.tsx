@@ -23,8 +23,8 @@ export default function VerseBox({ passage, lang = "ko", related = false }: { pa
       <p className="vbox-ref">{related ? v?.name : <>{lang === "en" ? passageEn(passage) : passage}{v?.name ? ` · ${v.name}` : ""}</>}</p>
       {shown.map((x) => <p key={`${x.c}-${x.n}`}><sup>{x.n}</sup>{x.text}</p>)}
       {fold && <button className="vbox-more" onClick={() => setAll(true)}>{lang === "en" ? `Show all ${v!.verses.length} verses` : `${v!.verses.length}절 모두 보기`}</button>}
-      {!v && !err && <p className="muted small">{lang === "en" ? "Loading…" : "불러오는 중…"}</p>}
-      {err && <p className="muted small">{related ? (lang === "en" ? "Could not load this passage." : "구절을 불러오지 못했습니다.") : <>{lang === "en" ? "Could not load the passage. Tap \u2018Read\u2019 above." : <>본문을 불러오지 못했습니다. 위의 &lsquo;본문 보기&rsquo;를 눌러 주세요.</>}</>}</p>}
+      {!v && !err && <p className="muted small" data-wait="">{lang === "en" ? "Loading…" : "불러오는 중…"}</p>}
+      {err && <p className="muted small" data-err="">{related ? (lang === "en" ? "Could not load this passage." : "구절을 불러오지 못했습니다.") : <>{lang === "en" ? "Could not load the passage. Tap \u2018Read\u2019 above." : <>본문을 불러오지 못했습니다. 위의 &lsquo;본문 보기&rsquo;를 눌러 주세요.</>}</>}</p>}
     </div>
   );
 }
