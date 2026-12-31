@@ -11,5 +11,5 @@ export default function ReadPage({ params }: { params: { book: string } }) {
   const code = Number(params.book), info = code >= 1 && code <= 66 ? bookInfoByCode(code) : null;
   if (!info) notFound();
   const nx = code < 66 ? { code: code + 1, ko: BOOKS[code], en: bookNameEn(BOOKS[code]) } : null;
-  return <WholeBook key={code} code={code} book={info.book} unit={info.unit} notes={info.notes} nextBook={nx} />;
+  return <WholeBook key={code} code={code} book={info.book} unit={info.unit} notes={info.notes} theme={info.intro.theme} nextBook={nx} />;
 }

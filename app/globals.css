@@ -862,11 +862,11 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .qbooks{margin:26px 0 30px}
 .qbooks h3{margin:0 0 4px;font-size:1.05rem}
 .qbook{display:flex;align-items:center;gap:7px;padding:11px 0;border-bottom:1px solid var(--line)}
-.qbook p{flex:1;min-width:0;margin:0;line-height:1.4}
-.qbook p b{font-size:1.02rem;color:var(--acc)}
-.qbook p small{display:block;color:var(--mut);font-size:.8rem}
-.qbook p i{display:block;font-style:normal;color:var(--acc)}
-.qbook a{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:42px;padding:0 14px;border-radius:10px;background:var(--blue);color:#fff;font:600 .88rem var(--sans)}
+.qbook .qbook-t{flex:1;min-width:0;display:block;min-height:0;padding:0;background:none;color:inherit;line-height:1.4}
+.qbook-t b{font-size:1.02rem;color:var(--acc)}
+.qbook-t small{display:block;color:var(--mut);font-size:.8rem}
+.qbook-t i{display:block;font-style:normal;color:var(--acc)}
+.qbook a:not(.qbook-t){display:inline-flex;align-items:center;gap:5px;flex:none;min-height:42px;padding:0 14px;border-radius:10px;background:var(--blue);color:#fff;font:600 .88rem var(--sans)}
 .qb-link{display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--acc);font-weight:600;font-size:.9rem}
 .qb-link small{margin-left:auto;color:var(--mut);font-weight:500}
 .qb-name{flex:1;min-width:0;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;color:var(--mut)}
@@ -884,3 +884,25 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .qb .wb-flow p,.qb .wb-flow li{orphans:2;widows:2}
 .qb .qb-head.speaking{background:var(--hl);border-radius:8px;box-shadow:0 0 0 6px var(--hl)}
 .qb-end{max-width:760px;margin:34px auto 10px;padding:16px;border-radius:12px;background:var(--soft);text-align:center;font-size:.9em;color:var(--mut);word-break:keep-all}
+
+/* ── 이어 읽기 표지 · 목차 (큐티 · 성경) ── */
+.wb-stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.wb-front{position:absolute;inset:0;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 22px 30px;background:var(--bg);word-break:keep-all}
+.wb-front>section{max-width:640px;margin:0 auto}
+.wb-front .cover{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:20px 0;cursor:pointer}
+.wb-front .cover h1{font-size:2.3rem}
+.wb-front .cover .cmeta{font-size:.95rem;margin-top:.6em}
+.wb-front .ctheme{max-width:20em;margin:1.4em 0 0;font-size:1rem;line-height:1.7}
+.wb-front .chint{font-size:.82rem;margin-top:2.6em}
+.wb-front .toc{padding-top:20px}
+.wb-front .toc h2{margin:0 0 10px;font-size:1.35rem}
+.wb-front .toc li{border-bottom:1px solid var(--line)}
+.wb-front .toc li button{align-items:baseline;gap:12px;min-height:48px;padding:11px 6px;font-size:.96rem;line-height:1.5}
+.wb-front .toc li b{flex:none;min-width:3.4em;color:var(--acc);font-weight:700}
+.wb-front .toc li span{flex:1;min-width:0}
+.wb-front .toc li small{display:block;color:var(--mut);font-size:.8rem}
+.wb-front .toc li.now{background:var(--hl);border-radius:8px}
+.toc-go{width:100%;min-height:46px;margin:0 0 10px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 .95rem var(--sans);cursor:pointer}
+.qb .wb-front .toc li b{min-width:4.8em}
+@media(max-width:400px){.wb-r2{gap:4px}.wb-r2 button{font-size:.76rem;padding:0 3px}.wb-r2 button.fs{padding:0 7px}}
+.wb-r2 button.fs.on{color:#fff}

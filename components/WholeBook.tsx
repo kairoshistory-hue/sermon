@@ -8,6 +8,7 @@ import { loadSpot, saveSpot, useBiblePrefs, VERSIONS } from "@/lib/biblePrefs";
 import BibleListen, { holdFollow, type ListenHost } from "./BibleListen";
 import ChapterVerses from "./ChapterVerses";
 import VerseMenu, { askBookmark } from "./VerseMenu";
+import BookFront, { type Front } from "./BookFront";
 import Icon from "./Icon";
 
 // 성경 한 권 쭉 읽기: 스크롤(세로로 이어서) / 책(가로로 넘기기). 두 방식 모두 읽어 주기가 됩니다.
@@ -16,13 +17,14 @@ type Next = { code: number; ko: string; en: string } | null;
 const PAD = 20;
 const EDGE = 0.17; // 책: 화면 양끝을 누르면 넘김
 
-export default function WholeBook({ code, book, unit, notes, nextBook }: { code: number; book: string; unit: string; notes: string[]; nextBook: Next }) {
+export default function WholeBook({ code, book, unit, notes, theme, nextBook }: { theme?: string; code: number; book: string; unit: string; notes: string[]; nextBook: Next }) {
   const E = useLang() === "en";
   const total = notes.length;
   const { sel, fs, toggle, size } = useBiblePrefs();
   const [mode, setMode] = useState<Mode | null>(null);
   const [data, setData] = useState<Record<number, V[] | "err">>({});
   const [cur, setCur] = useState(1);            // 화면에 보이는 장
+  const [front, setFront] = useState<Front>(null); // 표지 · 목차
   const [rc, setRc] = useState(1);              // 읽어 주는 장
   const [active, setActive] = useState(false);  // 읽어 주기를 쓰는 중 (멈춤 포함)
   const [hl, setHl] = useState({ ch: 0, n: 0 });
@@ -58,6 +60,7 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
     const vn = Number(q.get("v")) || 0;
     const s = f >= 1 && f <= total ? { ch: f, n: vn } : loadSpot(code) ?? { ch: 1, n: 0 };
     if (s.ch > total) s.ch = 1;
+    if (q.get("front") || (!f && !loadSpot(code))) setFront("cover");
     if (vn && s.ch === f) { target.current = s; setFlash(s); }
     const v = q.get("view"); let m: Mode = "scroll";
     try { if ((v || localStorage.getItem("bibleView")) === "book") m = "book"; } catch {}
@@ -150,12 +153,6 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
     const c = s.cur + d; if (c < 1 || c > total) return;
     want.current = d < 0 ? "last" : null; spot.current = { ch: c, n: 0 }; setPage(0); setPages(1); setCur(c);
   }, [total]);
-  useEffect(() => {
-    if (mode !== "book") return;
-    const k = (e: KeyboardEvent) => { if (e.key === "ArrowRight") flip(1); if (e.key === "ArrowLeft") flip(-1); };
-    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
-  }, [mode, flip]);
-
   // 어느 장(절)으로 가기
   const show = useCallback((ch: number, n = 0) => {
     ensure(ch);
@@ -170,6 +167,19 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
       keep(ch, n);
     }
   }, [ensure, el, pageOf, keep]);
+
+  // 넘기기: 표지 → 목차 → 본문
+  const turn = useCallback((k: number) => {
+    if (front === "cover") { if (k > 0) setFront("toc"); return; }
+    if (front === "toc") { if (k < 0) setFront("cover"); else { setFront(null); show(1); } return; }
+    if (k < 0 && st.current.cur === 1 && st.current.page === 0) { setFront("toc"); return; }
+    flip(k);
+  }, [front, flip, show]);
+  useEffect(() => {
+    if (mode !== "book") return;
+    const k = (e: KeyboardEvent) => { if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
+  }, [mode, turn]);
 
   // ── 읽어 주기 연결
   const L = active ? rc : cur;
@@ -200,7 +210,7 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
       const c = L + d; ensure(c); ensure(c + 1); setHl({ ch: 0, n: 0 }); setRc(c);
       if (!auto) show(c);
     },
-    active: (on) => { if (on) setRc(L); setActive(on); if (on) ensure(L + 1); },
+    active: (on) => { if (on) { setRc(L); setFront(null); } setActive(on); if (on) ensure(L + 1); },
     edge: (x) => { const b = view.current?.getBoundingClientRect(); return mode === "book" && !!b && (x < b.left + b.width * EDGE || x > b.right - b.width * EDGE); },
   };
   const ld = data[L];
@@ -216,14 +226,14 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
     if (d === "err") return <p className="muted">{E ? "Could not load. " : "본문을 불러오지 못했습니다. "}<button className="vbox-more" onClick={() => ensure(c, true)}>{E ? "Try again" : "다시 시도"}</button></p>;
     return <ChapterVerses code={code} ch={c} flash={flash.ch === c ? flash.n : 0} data={d} sel={sel} fs={fs} now={hl.ch === c ? hl.n : 0} />;
   };
-  const end = nextBook && <Link className="wb-next" href={`/bible/${nextBook.code}/read?from=1`}>{E ? `Next: ${nextBook.en}` : `다음 책: ${nextBook.ko}`} ›</Link>;
+  const end = nextBook && <Link className="wb-next" href={`/bible/${nextBook.code}/read?front=1&from=1`}>{E ? `Next: ${nextBook.en}` : `다음 책: ${nextBook.ko}`} ›</Link>;
 
   return (
     <div className="bookroot wb">
       <header className="wb-head">
         <div className="wb-r1">
           <Link href={`/bible/${code}#intro`} className="wb-x" aria-label={E ? "Close" : "닫기"}>✕</Link>
-          <select value={cur} onChange={(e) => { holdFollow(); show(Number(e.target.value)); }} aria-label={E ? "Chapter" : "장 고르기"}>
+          <select value={cur} onChange={(e) => { holdFollow(); setFront(null); show(Number(e.target.value)); }} aria-label={E ? "Chapter" : "장 고르기"}>
             {notes.map((_, i) => <option key={i} value={i + 1}>{E ? `${name} ${i + 1}` : `${book} ${i + 1}${unit}`}</option>)}
           </select>
           <button className="wb-bm" onClick={askBookmark} aria-label={E ? "Bookmark" : "책갈피 꽂기"}><Icon name="bookmark" /></button>
@@ -233,12 +243,14 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
           </span>
         </div>
         <div className="wb-r2">
+          <button className={`fs${front ? " on" : ""}`} onClick={() => setFront(front ? null : "toc")}>{E ? "List" : "목차"}</button>
           {VERSIONS.map((v, i) => <button key={v} aria-pressed={sel.includes(i)} className={sel.includes(i) ? "on" : ""} onClick={() => toggle(i)}>{sel.includes(i) ? "✓ " : ""}{v}</button>)}
           <button className="fs" onClick={() => size(-1)} aria-label={E ? "Smaller text" : "글자 작게"}>{E ? "A" : "가"}−</button>
           <button className="fs" onClick={() => size(1)} aria-label={E ? "Larger text" : "글자 크게"}>{E ? "A" : "가"}+</button>
         </div>
       </header>
 
+      <div className="wb-stage">
       {mode === "scroll" && (
         <div className="wb-scroll" ref={view} key="s">
           {notes.map((_, i) => <section key={i} data-ch={i + 1} className={data[i + 1] ? "" : "wait"}>{head(i + 1)}{body(i + 1)}</section>)}
@@ -250,11 +262,11 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
           onTouchStart={(e) => { tx.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; swiped.current = false; }}
           onTouchEnd={(e) => {
             const dx = e.changedTouches[0].clientX - tx.current.x, dy = e.changedTouches[0].clientY - tx.current.y;
-            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; flip(dx < 0 ? 1 : -1); }
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; turn(dx < 0 ? 1 : -1); }
           }}
           onClick={(e) => {
             if (swiped.current || (e.target as HTMLElement).closest("button,a") || String(getSelection() || "")) return;
-            const b = e.currentTarget.getBoundingClientRect(); if (host.edge(e.clientX)) flip(e.clientX < b.left + b.width / 2 ? -1 : 1);
+            const b = e.currentTarget.getBoundingClientRect(); if (host.edge(e.clientX)) turn(e.clientX < b.left + b.width / 2 ? -1 : 1);
           }}>
           <div className="wb-flow" ref={flow} key={cur} data-ch={cur} style={{ columnWidth: Math.max(120, box.w - 2 * PAD), columnGap: 2 * PAD, width: Math.max(120, box.w - 2 * PAD), transform: `translateX(${-page * box.w}px)` }}>
             {head(cur)}{body(cur)}{cur === total && loaded && end}
@@ -262,13 +274,19 @@ export default function WholeBook({ code, book, unit, notes, nextBook }: { code:
         </div>
       )}
       {!mode && <div className="wb-scroll" />}
+      {mode && front && <BookFront at={front} paged={mode === "book"} E={E} kicker={code <= 39 ? (E ? "Old Testament" : "구약성경") : (E ? "New Testament" : "신약성경")} title={name}
+        meta={E ? `${total} chapter${total > 1 ? "s" : ""}` : `모두 ${total}${unit}`} theme={E ? undefined : theme}
+        rows={notes.map((n, i) => ({ head: E ? `Chapter ${i + 1}` : `${i + 1}${unit}`, text: E ? undefined : n }))}
+        cur={cur - 1} resume={spot.current.ch > 1 || spot.current.n > 1} onTurn={turn} onResume={() => setFront(null)}
+        onPick={(i) => { holdFollow(); setFront(null); show(i + 1); }} />}
+      </div>
 
       <footer className="wb-foot">
         {mode === "book" && (
           <div className="wb-page">
-            <button onClick={() => flip(-1)} disabled={cur === 1 && page === 0}>‹ {E ? "Back" : "이전"}</button>
-            <span>{E ? `${name} ${cur}` : `${cur}${unit}`} · {page + 1} / {pages}{E ? "" : "쪽"}</span>
-            <button onClick={() => flip(1)} disabled={cur === total && page >= pages - 1}>{E ? "Next" : "다음"} ›</button>
+            <button onClick={() => turn(-1)} disabled={front === "cover"}>‹ {E ? "Back" : "이전"}</button>
+            <span>{front ? (front === "cover" ? (E ? "Cover" : "표지") : (E ? "Contents" : "목차")) : <>{E ? `${name} ${cur}` : `${cur}${unit}`} · {page + 1} / {pages}{E ? "" : "쪽"}</>}</span>
+            <button onClick={() => turn(1)} disabled={!front && cur === total && page >= pages - 1}>{E ? "Next" : "다음"} ›</button>
           </div>
         )}
         {ld && ld !== "err" && rv !== undefined

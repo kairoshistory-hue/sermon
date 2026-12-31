@@ -27,7 +27,7 @@ export default function QtBooks({ books }: { books: G[] }) {
         const range = g.from === g.to ? `${g.from}` : `${g.from}–${g.to}`;
         return (
           <div key={g.code} className="qbook">
-            <p><b>{E ? bookNameEn(g.book) : g.book}</b> <small>{E ? `ch. ${range} · ${g.days.length} days` : `${range}${g.code === 19 ? "편" : "장"} · ${g.days.length}일치`}{at[g.code] && <i>{E ? `Continue at ${at[g.code]}` : `읽던 곳 ${at[g.code]}`}</i>}</small></p>
+            <Link className="qbook-t" href={`/qt/book/${g.code}?front=1`} prefetch={false}><b>{E ? bookNameEn(g.book) : g.book}</b> <small>{E ? `ch. ${range} · ${g.days.length} days` : `${range}${g.code === 19 ? "편" : "장"} · ${g.days.length}일치`}{at[g.code] && <i>{E ? `Continue at ${at[g.code]}` : `읽던 곳 ${at[g.code]}`}</i>}<i>{E ? "Contents" : "목차 보기"} ›</i></small></Link>
             <Link href={`/qt/book/${g.code}?view=scroll`} prefetch={false}>{E ? "Scroll" : "스크롤"}</Link>
             <Link href={`/qt/book/${g.code}?view=book`} prefetch={false}><Icon name="book" /> {E ? "Book" : "책"}</Link>
           </div>
