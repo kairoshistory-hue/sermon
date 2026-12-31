@@ -51,7 +51,8 @@ const topEdge = () => (document.querySelector(".chap-bar")?.getBoundingClientRec
 const bottomEdge = () => (document.querySelector(".bible-player")?.getBoundingClientRect().top ?? innerHeight);
 const visible = (el: HTMLElement | null) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= topEdge() - 2 && r.bottom <= bottomEdge() + 2; };
 
-export default function BibleListen({ id, verses, voice, title, version, prev, next, E, ch = 0, host, label, chapter }: {
+export default function BibleListen({ id, verses, voice, title, version, prev, next, E, ch = 0, host, label, chapter, onDone }: {
+  onDone?: () => void; // 장이 끝났고 5분의 4 넘게 들었을 때
   label: (n: number) => string; chapter: number; ch?: number; host?: ListenHost;
   id: string; verses: Verse[]; voice: "ko" | "en"; title: string; version: string; prev?: string; next?: string; E: boolean;
 }) {
@@ -70,7 +71,8 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     first: () => null, jump: () => "", active: () => {}, edge: () => false,
     turn: (d) => { const t = d < 0 ? prev : next; if (t) router.push(t); },
   };
-  const p = useRef({ verses, voice, title, next, E, h, ch }); p.current = { verses, voice, title, next, E, h, ch };
+  const p = useRef({ verses, voice, title, next, E, h, ch, onDone }); p.current = { verses, voice, title, next, E, h, ch, onDone };
+  const heard = useRef(new Set<number>());
   const napName = (m: number) => (E ? (m === 60 ? "1 hour" : `${m} min`) : m === 60 ? "1시간" : `${m}분`);
 
   const cancel = () => { r.current.run++; clearTimeout(r.current.watch); if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
@@ -114,6 +116,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     if (nap.min && napLeft() <= 0) { const t = nap.min; nap.min = 0; nap.left = 0; pause(E ? "Timer finished." : `${t === 60 ? "1시간" : `${t}분`}이 지나 멈췄어요`); return; }
     if (!v) {
       h.mark(0); c.k = -1; setK(-1);
+      if (heard.current.size >= verses.length * 0.8) p.current.onDone?.();
       if (next) { resume = { id: next, n: 0 }; setInfo(E ? "Next chapter…" : "다음 장으로 넘어갑니다…"); h.turn(1, true); }
       else { pause(E ? "Finished." : "끝까지 읽었어요."); h.active(false); }
       return;
@@ -123,7 +126,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     if (Date.now() - c.touch > 6000) h.follow(v.n);
     const parts = chunks(v.text).map((text) => ({ text, lang: voice as string }));
     if (announce) parts.unshift({ text: title, lang: voice });
-    say(parts, () => speak(i + 1, false));
+    say(parts, () => { heard.current.add(i); speak(i + 1, false); });
   }, [pause, say]);
 
   const begin = useCallback((i: number) => {

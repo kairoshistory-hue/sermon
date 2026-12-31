@@ -1,4 +1,5 @@
 import T from "@/components/T";
+import PlanCard from "@/components/PlanCard";
 import MarksList from "@/components/MarksList";
 import BibleTabs from "@/components/BibleTabs";
 import { passageEn, ABBR_EN } from "@/lib/i18n";
@@ -47,6 +48,7 @@ export default function BiblePage() {
         {both()}
       </>}
       intro={<>
+        <PlanCard />
         {/* 가운데 선을 기준으로 왼쪽 구약, 오른쪽 신약 */}
         <div className="twocol">
           <section><h3><T ko="구약" en="Old Testament" /> <small>{OT_COUNT}</small></h3>{half(0, OT_COUNT)}</section>

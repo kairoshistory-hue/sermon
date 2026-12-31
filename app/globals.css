@@ -918,3 +918,44 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .qt-front .cover .qt-name::after{content:"";display:block;width:44px;height:3px;margin:26px auto 22px;border-radius:2px;background:var(--acc)}
 .qt-front .cover h1{margin:0;font-size:1.8rem}
 .wb-front .toc li:last-child{border-bottom:0}
+
+/* ── 2027 성경읽기 ── */
+.plan-card{margin:0 0 16px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.plan-card>p:first-child{display:flex;align-items:baseline;gap:8px;margin:0 0 9px;font-size:.84rem;color:var(--mut)}
+.plan-card>p b{color:var(--fg);font-size:.95rem;white-space:nowrap}
+.plan-card>p span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-card>p a,.plan-top p a{color:var(--acc);font-weight:600;white-space:nowrap}
+.plan-fin{margin:9px 0 0;font-size:.86rem;color:var(--acc);font-weight:600}
+.plan-row{display:flex;flex-wrap:wrap;gap:6px}
+.plan-row>*{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 .9rem var(--sans);white-space:nowrap;cursor:pointer}
+.plan-row>.done{background:var(--soft);color:var(--acc);border-color:transparent}
+.plan-row>.now{border:2px solid var(--blue)}
+.plan-row svg{width:15px;height:15px}
+.plan-sum{display:flex;align-items:baseline;gap:9px;margin:4px 0 6px}.plan-sum b{font-size:1.5rem;color:var(--acc)}.plan-sum span{font-size:.88rem;color:var(--mut)}
+.plan-meter{height:7px;border-radius:9px;background:var(--soft);overflow:hidden}.plan-meter i{display:block;height:100%;background:var(--blue)}
+.plan-link{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:.9rem}
+.plan-link label{display:block;margin:0 0 8px;font-weight:600}
+.plan-link div{display:flex;gap:7px}
+.plan-link input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:16px var(--sans)}
+.plan-link div button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 .92rem var(--sans);cursor:pointer}
+.plan-link form p,.plan-link>p{margin:9px 0 0;line-height:1.55;word-break:keep-all}.plan-link a{color:var(--acc);font-weight:600}
+.plan-link.on{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-color:transparent}
+.plan-link.on button{min-height:32px;padding:0;border:0;background:none;color:var(--acc);font:600 .84rem var(--sans);white-space:nowrap;cursor:pointer}
+.plan-nav{display:flex;align-items:center;gap:4px;margin:20px 0 6px}
+.plan-nav h3{margin:0;min-width:3.2em;text-align:center;font-size:1.15rem}
+.plan-nav>button{width:40px;height:40px;border:0;background:none;color:var(--fg);cursor:pointer}.plan-nav>button:disabled{opacity:.25}.plan-nav>button:first-child svg{transform:scaleX(-1)}
+.plan-nav .wb-mode{margin-left:auto}
+.plan-day{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);scroll-margin:120px}
+.plan-day .pd{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;min-height:42px;padding:0;border:0;border-radius:10px;background:none;color:var(--fg);font:inherit;line-height:1.2}
+.plan-day button.pd{border:1px solid var(--line);cursor:pointer}
+.plan-day .pd b{font-size:1.05rem}.plan-day .pd small{font-size:.72rem;color:var(--mut)}
+.plan-day.sun .pd{color:#c8372d}
+.plan-day.all .pd{background:var(--soft);color:var(--acc)}
+.plan-day.today{background:var(--hl);border-radius:12px;border-bottom-color:transparent}
+.plan-day .plan-row>*{min-height:38px;padding:0 10px;font-size:.86rem}
+.plan-top{margin:0 0 6px}.plan-top p{display:flex;justify-content:space-between;margin:0 0 7px;font-size:.84rem;color:var(--mut)}
+.plan-top .plan-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.plan-top .plan-row>*{flex:none;min-height:36px;padding:0 10px;font-size:.84rem}
+.plan-end{margin:6px 0 26px}
+.plan-go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:700 1rem var(--sans);cursor:pointer}
+.plan-ck{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:var(--mut);font:500 .88rem var(--sans);cursor:pointer}.plan-ck.on{color:var(--acc)}
+.chap:has(.plan-end)+.bnav{display:none}
