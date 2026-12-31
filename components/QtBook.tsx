@@ -50,6 +50,12 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
   const [pages, setPages] = useState(1);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const view = useRef<HTMLDivElement>(null), flow = useRef<HTMLDivElement>(null);
+  // 스크롤: 표지·목차는 본문 맨 위에 붙어 있습니다. 거기 있는 동안에는(fr) 읽던 곳을 바꾸지 않습니다.
+  const fr = useRef<Front>(null);
+  const jumped = useRef(false); // 목차 단추로 왔을 때만 "읽던 곳으로"를 보여 줌
+  const [ask, setAsk] = useState(0);
+  const putFront = useCallback((f: Front) => { fr.current = f; if (!f) jumped.current = false; setFront(f); }, []);
+  const goFront = (f: Front) => { putFront(f); jumped.current = true; setAsk((n) => n + 1); };
   const spot = useRef({ d: 0, i: 0, o: 0 });
   const toEnd = useRef(false);             // 책: 앞날로 넘어가 마지막 쪽을 펴는 중
   const top = useRef(20);                  // 스크롤: 기준 문단의 화면 위치
@@ -67,7 +73,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
     const at = a >= 0 && s?.date !== days[a].date ? { d: a, i: 0, o: 0 } : b >= 0 && s ? { d: b, i: s.i, o: s.o } : { d: 0, i: 0, o: 0 };
     const v = q.get("view"); let m: Mode = "scroll";
     try { if ((v || localStorage.getItem("bibleView")) === "book") m = "book"; if (v) localStorage.setItem("bibleView", m); } catch {}
-    if (q.get("front") || (a < 0 && b < 0)) setFront("cover");
+    if (q.get("front") || (a < 0 && b < 0)) putFront("cover");
     spot.current = at; setCur(at.d); open(at.d); setMode(m);
     const o = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
     return () => { document.documentElement.style.overflow = o; };
@@ -105,7 +111,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
       const n = Math.max(1, Math.round((f.scrollWidth + 2 * PAD) / box.w)); setPages(n);
       if (toEnd.current) { const z = spotOn(s.d, n - 1); setPage(n - 1); keep(z.d, z.i, z.o); return; }
       const x = listOf(f)[s.i]; setPage(Math.min(n - 1, x ? pageOf(x) + s.o : 0));
-    } else {
+    } else if (!fr.current) {
       const v = view.current, r = root(s.d), x = listOf(r)[s.i] ?? r; if (!v || !x) return;
       const g = x.getBoundingClientRect().top - v.getBoundingClientRect().top - top.current;
       if (Math.abs(g) > 1) v.scrollTop += g;
@@ -123,16 +129,25 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
   // 다음 날 구절을 미리 받아 둡니다.
   useEffect(() => { if (mode === "book") days[cur + 1]?.refs.forEach((p) => loadBible(p).catch(() => {})); }, [mode, cur, days]);
 
+  useLayoutEffect(() => {
+    const v = view.current; if (mode !== "scroll" || !v || !fr.current) return;
+    const t = v.getBoundingClientRect().top, y = (x?: Element | null) => (x ? x.getBoundingClientRect().top - t + v.scrollTop : 0);
+    const now = v.querySelector(".toc li.now");
+    v.scrollTop = fr.current === "cover" ? 0 : Math.max(y(v.querySelector(".toc")), now ? y(now) - v.clientHeight / 2 : 0); settle.current = false;
+  }, [mode, ask]);
   // ── 스크롤
   const capture = useCallback(() => {
     const v = view.current; if (!v || settle.current || st.current.mode !== "scroll") return;
     const t = v.getBoundingClientRect().top;
     const secs = Array.from(v.querySelectorAll<HTMLElement>("[data-d]"));
     const sec = secs.find((s) => s.getBoundingClientRect().bottom > t + 30) ?? secs[secs.length - 1]; if (!sec) return;
+    // 첫 본문이 아직 화면 위쪽에 닿지 않았으면 표지·목차를 보는 중
+    if (secs[0] && secs[0].getBoundingClientRect().top > t + 30) { putFront(v.scrollTop < v.clientHeight / 2 ? "cover" : "toc"); return; }
+    if (fr.current) putFront(null);
     const l = listOf(sec), i = Math.max(0, l.findIndex((x) => x.getBoundingClientRect().bottom > t + 12));
     top.current = (l[i] ?? sec).getBoundingClientRect().top - t;
     keep(Number(sec.dataset.d), i);
-  }, [keep]);
+  }, [keep, putFront]);
   useEffect(() => {
     const v = view.current; if (mode !== "scroll" || !v) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) open(Number((e.target as HTMLElement).dataset.d)); }), { root: v, rootMargin: "1200px 0px" });
@@ -159,13 +174,14 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
     const d = s.cur + k; if (d < 0 || d > last) return;
     setPage(0); setPages(1); keep(d, 0); toEnd.current = k < 0;
   }, [keep, last, spotOn]);
+  const leave = () => { putFront(null); if (st.current.mode === "scroll") show(spot.current.d, spot.current.i); };
   // 넘기기: 표지 → 목차 → 본문
   const turn = useCallback((k: number) => {
-    if (front === "cover") { if (k > 0) setFront("toc"); return; }
-    if (front === "toc") { if (k < 0) setFront("cover"); else { setFront(null); show(0); } return; }
-    if (k < 0 && st.current.cur === 0 && st.current.page === 0) { setFront("toc"); return; }
+    if (front === "cover") { if (k > 0) putFront("toc"); return; }
+    if (front === "toc") { if (k < 0) putFront("cover"); else { putFront(null); show(0); } return; }
+    if (k < 0 && st.current.cur === 0 && st.current.page === 0) { putFront("toc"); return; }
     flip(k);
-  }, [front, flip, show]);
+  }, [front, flip, show, putFront]);
   useEffect(() => {
     if (mode !== "book") return;
     const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).tagName === "SELECT") return; if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); };
@@ -246,7 +262,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
     tok.current++; speechSynthesis.cancel(); setMsg(""); setUsed(true); setOn(true); awake(true); hold.current = 0;
     const t = tok.current; setTimeout(() => run(d, i, c, t), 60);
   }, [awake, run]);
-  const play = () => { if (!on) setFront(null); if (on) { stop(); return; } if (used) { const p = pos.current; start(p.d, p.i, p.c); return; } start(spot.current.d, spot.current.i + (spot.current.o ? 1 : 0)); };
+  const play = () => { if (!on && fr.current) leave(); if (on) { stop(); return; } if (used) { const p = pos.current; start(p.d, p.i, p.c); return; } start(spot.current.d, spot.current.i + (spot.current.o ? 1 : 0)); };
   const jump = (k: number) => {
     const p = used ? pos.current : { d: spot.current.d, i: spot.current.i };
     const n = listOf(root(p.d)).length;
@@ -277,12 +293,18 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
   const dates = days.map((q) => q.date.replace(/-/g, ".")).sort();
   const end = <p className="qb-end">{E ? `This is the last ${name} QT so far. New ones are added here.` : `${book} 큐티는 여기까지입니다. 새로 올라오면 이 뒤에 이어집니다.`}</p>;
 
+  const cover = <BookFront at={front ?? "cover"} asked={ask > 0} qt paged={mode === "book"} E={E} kicker={E ? "Daily QT" : "매일 큐티"} title={name}
+        meta={`${E ? `${days.length} days` : `${days.length}일치`} · ${dates[0]} – ${dates[dates.length - 1]}`}
+        rows={days.map((q) => ({ head: q.passage.split(" ").slice(1).join(" "), text: E && q.en ? q.en.title : q.title, sub: q.date.replace(/-/g, ".") }))}
+        cur={cur} resume={(mode === "book" || (!!front && jumped.current)) && (spot.current.d > 0 || spot.current.i > 0 || spot.current.o > 0)} onTurn={turn} onResume={leave}
+        onPick={(i) => { hold.current = Date.now() + HOLD; putFront(null); show(i); }} />;
+
   return (
     <div className="bookroot wb qb">
       <header className="wb-head">
         <div className="wb-r1">
           <Link href="/qt" className="wb-x" aria-label={E ? "Close" : "닫기"}>✕</Link>
-          <select value={cur} onChange={(e) => { hold.current = Date.now() + HOLD; setFront(null); show(Number(e.target.value)); }} aria-label={E ? "Choose a day" : "본문 고르기"}>
+          <select value={cur} onChange={(e) => { hold.current = Date.now() + HOLD; putFront(null); show(Number(e.target.value)); }} aria-label={E ? "Choose a day" : "본문 고르기"}>
             {days.map((q, i) => <option key={q.date} value={i}>{ref(q)} · {q.date.slice(5).replace("-", ".")}</option>)}
           </select>
           <span className="wb-mode" role="group" aria-label={E ? "View" : "보기 방식"}>
@@ -291,7 +313,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
           </span>
         </div>
         <div className="wb-r2">
-          <button className={`fs${front ? " on" : ""}`} onClick={() => setFront(front ? null : "toc")}>{E ? "List" : "목차"}</button>
+          <button className={`fs${front ? " on" : ""}`} onClick={() => (front && !(mode === "scroll" && front === "cover") ? leave() : goFront("toc"))}>{E ? "List" : "목차"}</button>
           <span className="qb-name">{E ? `${name} QT · ${cur + 1} of ${days.length} days` : `${book} 큐티 · ${days.length}일치 중 ${cur + 1}번째`}</span>
           <button className="fs" onClick={() => size(-1)} aria-label={E ? "Smaller text" : "글자 작게"}>{E ? "A" : "가"}−</button>
           <button className="fs" onClick={() => size(1)} aria-label={E ? "Larger text" : "글자 크게"}>{E ? "A" : "가"}+</button>
@@ -302,6 +324,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
       {mode === "scroll" && (
         <div className="wb-scroll" ref={view} key="s" style={{ fontSize: fs }} onClick={tap} onTouchStart={() => { swiped.current = false; }}
           onTouchMove={() => { hold.current = Date.now() + HOLD; }} onWheel={() => { hold.current = Date.now() + HOLD; }}>
+          {cover}
           {days.map((q, i) => <section key={q.date} data-d={i} className={near.has(i) ? "" : "wait"}>{near.has(i) ? <Day q={q} E={E} /> : <p className="muted">{ref(q)}</p>}</section>)}
           {end}
         </div>
@@ -319,11 +342,7 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
         </div>
       )}
       {!mode && <div className="wb-scroll" />}
-      {mode && front && <BookFront at={front} paged={mode === "book"} E={E} kicker={E ? "Daily QT, by book" : "큐티 이어 읽기"} title={name}
-        meta={`${E ? `${days.length} days` : `${days.length}일치 큐티`} · ${dates[0]} – ${dates[dates.length - 1]}`}
-        rows={days.map((q) => ({ head: q.passage.split(" ").slice(1).join(" "), text: E && q.en ? q.en.title : q.title, sub: q.date.replace(/-/g, ".") }))}
-        cur={cur} resume={spot.current.d > 0 || spot.current.i > 0 || spot.current.o > 0} onTurn={turn} onResume={() => setFront(null)}
-        onPick={(i) => { hold.current = Date.now() + HOLD; setFront(null); show(i); }} />}
+      {mode === "book" && front && cover}
       </div>
 
       <footer className="wb-foot">

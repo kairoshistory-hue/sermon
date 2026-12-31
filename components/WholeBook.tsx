@@ -32,6 +32,12 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
   const [pages, setPages] = useState(1);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const view = useRef<HTMLDivElement>(null), flow = useRef<HTMLDivElement>(null);
+  // 스크롤: 표지·목차는 본문 맨 위에 붙어 있습니다. 거기 있는 동안에는(fr) 읽던 곳을 바꾸지 않습니다.
+  const fr = useRef<Front>(null);
+  const jumped = useRef(false); // 목차 단추로 왔을 때만 "읽던 곳으로"를 보여 줌
+  const [ask, setAsk] = useState(0);
+  const putFront = useCallback((f: Front) => { fr.current = f; if (!f) jumped.current = false; setFront(f); }, []);
+  const goFront = (f: Front) => { putFront(f); jumped.current = true; setAsk((n) => n + 1); };
   const spot = useRef({ ch: 1, n: 0 });               // 지금 보고 있는 곳
   const anchor = useRef({ ch: 1, n: 0, top: 0 });     // 스크롤: 글이 늘어나도 제자리를 지킬 기준
   const want = useRef<"last" | number | null>(null);  // 책: 장을 바꾼 뒤 펼 곳 (절 번호 또는 마지막 쪽)
@@ -60,7 +66,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
     const vn = Number(q.get("v")) || 0;
     const s = f >= 1 && f <= total ? { ch: f, n: vn } : loadSpot(code) ?? { ch: 1, n: 0 };
     if (s.ch > total) s.ch = 1;
-    if (q.get("front") || (!f && !loadSpot(code))) setFront("cover");
+    if (q.get("front") || (!f && !loadSpot(code))) putFront("cover");
     if (vn && s.ch === f) { target.current = s; setFlash(s); }
     const v = q.get("view"); let m: Mode = "scroll";
     try { if ((v || localStorage.getItem("bibleView")) === "book") m = "book"; } catch {}
@@ -82,20 +88,23 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
     const t = v.getBoundingClientRect().top;
     const secs = Array.from(v.querySelectorAll<HTMLElement>("[data-ch]"));
     const sec = secs.find((s) => s.getBoundingClientRect().bottom > t + 30) ?? secs[secs.length - 1]; if (!sec) return;
+    // 첫 본문이 아직 화면 위쪽에 닿지 않았으면 표지·목차를 보는 중
+    if (secs[0] && secs[0].getBoundingClientRect().top > t + 30) { putFront(v.scrollTop < v.clientHeight / 2 ? "cover" : "toc"); return; }
+    if (fr.current) putFront(null);
     const ch = Number(sec.dataset.ch);
     const top0 = sec.getBoundingClientRect().top - t;
     const r = top0 > -30 ? undefined : Array.from(sec.querySelectorAll<HTMLElement>("[data-v]")).find((x) => x.getBoundingClientRect().bottom > t + 12);
     const n = r ? Number(r.dataset.v) : 0;
     anchor.current = { ch, n, top: r ? r.getBoundingClientRect().top - t : top0 };
     keep(ch, n);
-  }, [keep]);
+  }, [keep, putFront]);
   // 글이 채워지거나 글자 크기·번역본이 바뀌어도 보던 줄이 움직이지 않게 합니다.
   useLayoutEffect(() => {
-    const v = view.current; if (mode !== "scroll" || !v) return;
+    const v = view.current; if (mode !== "scroll" || !v || fr.current) return;
     const a = anchor.current, x = el(a.ch, a.n) ?? el(a.ch, 0); if (!x) return;
     const d = x.getBoundingClientRect().top - v.getBoundingClientRect().top - a.top;
     if (Math.abs(d) > 1) v.scrollTop += d;
-  }, [mode, data, sel, fs, box, el]);
+  }, [mode, data, sel, fs, box, el, front]);
   // 화면 가까이 온 장만 불러옵니다.
   useEffect(() => {
     const v = view.current; if (mode !== "scroll" || !v) return;
@@ -106,6 +115,12 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
     return () => { io.disconnect(); cancelAnimationFrame(f); v.removeEventListener("scroll", on); };
   }, [mode, capture, ensure]);
 
+  useLayoutEffect(() => {
+    const v = view.current; if (mode !== "scroll" || !v || !fr.current) return;
+    const t = v.getBoundingClientRect().top, y = (x?: Element | null) => (x ? x.getBoundingClientRect().top - t + v.scrollTop : 0);
+    const now = v.querySelector(".toc li.now");
+    v.scrollTop = fr.current === "cover" ? 0 : Math.max(y(v.querySelector(".toc")), now ? y(now) - v.clientHeight / 2 : 0);
+  }, [mode, ask]);
   // ── 책 방식: 한 장씩 단으로 나눠 가로로 넘기고, 장 끝에서 다음 장으로 이어집니다.
   useLayoutEffect(() => {
     const v = view.current; if (!v) return;
@@ -168,13 +183,14 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
     }
   }, [ensure, el, pageOf, keep]);
 
+  const leave = () => { putFront(null); if (st.current.mode === "scroll") show(spot.current.ch, spot.current.n); };
   // 넘기기: 표지 → 목차 → 본문
   const turn = useCallback((k: number) => {
-    if (front === "cover") { if (k > 0) setFront("toc"); return; }
-    if (front === "toc") { if (k < 0) setFront("cover"); else { setFront(null); show(1); } return; }
-    if (k < 0 && st.current.cur === 1 && st.current.page === 0) { setFront("toc"); return; }
+    if (front === "cover") { if (k > 0) putFront("toc"); return; }
+    if (front === "toc") { if (k < 0) putFront("cover"); else { putFront(null); show(1); } return; }
+    if (k < 0 && st.current.cur === 1 && st.current.page === 0) { putFront("toc"); return; }
     flip(k);
-  }, [front, flip, show]);
+  }, [front, flip, show, putFront]);
   useEffect(() => {
     if (mode !== "book") return;
     const k = (e: KeyboardEvent) => { if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); };
@@ -199,6 +215,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
       if (v && x && !seen(x)) v.scrollTo({ top: v.scrollTop + x.getBoundingClientRect().top - v.getBoundingClientRect().top - 40, behavior: "smooth" });
     },
     first: () => {
+      if (fr.current && mode === "scroll") { const s = spot.current; leave(); return { ch: s.ch, n: s.n || 1 }; }
       const g = target.current; target.current = null;
       if (g && (mode !== "book" || g.ch === cur) && seen(el(g.ch, g.n))) return g;
       if (mode === "book") return { ch: cur, n: firstOn(page) || 1 };
@@ -210,7 +227,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
       const c = L + d; ensure(c); ensure(c + 1); setHl({ ch: 0, n: 0 }); setRc(c);
       if (!auto) show(c);
     },
-    active: (on) => { if (on) { setRc(L); setFront(null); } setActive(on); if (on) ensure(L + 1); },
+    active: (on) => { if (on) { setRc(L); putFront(null); } setActive(on); if (on) ensure(L + 1); },
     edge: (x) => { const b = view.current?.getBoundingClientRect(); return mode === "book" && !!b && (x < b.left + b.width * EDGE || x > b.right - b.width * EDGE); },
   };
   const ld = data[L];
@@ -228,12 +245,18 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
   };
   const end = nextBook && <Link className="wb-next" href={`/bible/${nextBook.code}/read?front=1&from=1`}>{E ? `Next: ${nextBook.en}` : `다음 책: ${nextBook.ko}`} ›</Link>;
 
+  const cover = <BookFront at={front ?? "cover"} asked={ask > 0} paged={mode === "book"} E={E} kicker={code <= 39 ? (E ? "Old Testament" : "구약성경") : (E ? "New Testament" : "신약성경")} title={name}
+        meta={E ? `${total} chapter${total > 1 ? "s" : ""}` : `모두 ${total}${unit}`} theme={E ? undefined : theme}
+        rows={notes.map((n, i) => ({ head: E ? `Chapter ${i + 1}` : `${i + 1}${unit}`, text: E ? undefined : n }))}
+        cur={cur - 1} resume={(mode === "book" || (!!front && jumped.current)) && (spot.current.ch > 1 || spot.current.n > 1)} onTurn={turn} onResume={leave}
+        onPick={(i) => { holdFollow(); putFront(null); show(i + 1); }} />;
+
   return (
     <div className="bookroot wb">
       <header className="wb-head">
         <div className="wb-r1">
           <Link href={`/bible/${code}#intro`} className="wb-x" aria-label={E ? "Close" : "닫기"}>✕</Link>
-          <select value={cur} onChange={(e) => { holdFollow(); setFront(null); show(Number(e.target.value)); }} aria-label={E ? "Chapter" : "장 고르기"}>
+          <select value={cur} onChange={(e) => { holdFollow(); putFront(null); show(Number(e.target.value)); }} aria-label={E ? "Chapter" : "장 고르기"}>
             {notes.map((_, i) => <option key={i} value={i + 1}>{E ? `${name} ${i + 1}` : `${book} ${i + 1}${unit}`}</option>)}
           </select>
           <button className="wb-bm" onClick={askBookmark} aria-label={E ? "Bookmark" : "책갈피 꽂기"}><Icon name="bookmark" /></button>
@@ -243,7 +266,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
           </span>
         </div>
         <div className="wb-r2">
-          <button className={`fs${front ? " on" : ""}`} onClick={() => setFront(front ? null : "toc")}>{E ? "List" : "목차"}</button>
+          <button className={`fs${front ? " on" : ""}`} onClick={() => (front && !(mode === "scroll" && front === "cover") ? leave() : goFront("toc"))}>{E ? "List" : "목차"}</button>
           {VERSIONS.map((v, i) => <button key={v} aria-pressed={sel.includes(i)} className={sel.includes(i) ? "on" : ""} onClick={() => toggle(i)}>{sel.includes(i) ? "✓ " : ""}{v}</button>)}
           <button className="fs" onClick={() => size(-1)} aria-label={E ? "Smaller text" : "글자 작게"}>{E ? "A" : "가"}−</button>
           <button className="fs" onClick={() => size(1)} aria-label={E ? "Larger text" : "글자 크게"}>{E ? "A" : "가"}+</button>
@@ -253,6 +276,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
       <div className="wb-stage">
       {mode === "scroll" && (
         <div className="wb-scroll" ref={view} key="s">
+          {cover}
           {notes.map((_, i) => <section key={i} data-ch={i + 1} className={data[i + 1] ? "" : "wait"}>{head(i + 1)}{body(i + 1)}</section>)}
           {end}
         </div>
@@ -274,11 +298,7 @@ export default function WholeBook({ code, book, unit, notes, theme, nextBook }: 
         </div>
       )}
       {!mode && <div className="wb-scroll" />}
-      {mode && front && <BookFront at={front} paged={mode === "book"} E={E} kicker={code <= 39 ? (E ? "Old Testament" : "구약성경") : (E ? "New Testament" : "신약성경")} title={name}
-        meta={E ? `${total} chapter${total > 1 ? "s" : ""}` : `모두 ${total}${unit}`} theme={E ? undefined : theme}
-        rows={notes.map((n, i) => ({ head: E ? `Chapter ${i + 1}` : `${i + 1}${unit}`, text: E ? undefined : n }))}
-        cur={cur - 1} resume={spot.current.ch > 1 || spot.current.n > 1} onTurn={turn} onResume={() => setFront(null)}
-        onPick={(i) => { holdFollow(); setFront(null); show(i + 1); }} />}
+      {mode === "book" && front && cover}
       </div>
 
       <footer className="wb-foot">

@@ -906,3 +906,15 @@ main:has(.bible-player){padding-bottom:calc(var(--tab) + 110px + env(safe-area-i
 .qb .wb-front .toc li b{min-width:4.8em}
 @media(max-width:400px){.wb-r2{gap:4px}.wb-r2 button{font-size:.76rem;padding:0 3px}.wb-r2 button.fs{padding:0 7px}}
 .wb-r2 button.fs.on{color:#fff}
+
+/* 스크롤 방식: 표지 · 목차가 본문 위에 그대로 이어짐 */
+.wb-front.flowing{position:static;overflow:visible;padding:0;max-width:760px;margin:0 auto;border-bottom:2px solid var(--line);padding-bottom:26px}
+.wb-scroll .wb-front.flowing>section{max-width:none;margin:0;border:0}
+.wb-scroll .wb-front.flowing>.cover{min-height:0;padding:56px 0 44px;cursor:auto}
+.wb-scroll .wb-front.flowing>section+section.toc{margin:0;padding-top:22px;border-top:1px solid var(--line)}
+/* 큐티 표지: 교회 마크 없이 '생명의 삶' */
+.qt-front .cover .kicker{margin:0;font-size:.95rem;font-weight:600;color:var(--mut)}
+.qt-front .cover .qt-name{margin:.1em 0 0;font-size:2.7rem;line-height:1.25;font-weight:800;letter-spacing:-.05em;color:var(--acc);text-align:center}
+.qt-front .cover .qt-name::after{content:"";display:block;width:44px;height:3px;margin:26px auto 22px;border-radius:2px;background:var(--acc)}
+.qt-front .cover h1{margin:0;font-size:1.8rem}
+.wb-front .toc li:last-child{border-bottom:0}
