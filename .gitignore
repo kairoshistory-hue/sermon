@@ -2,5 +2,3 @@ node_modules
 .next
 .env*.local
 .vercel
-tts-model
-tsconfig.tsbuildinfo

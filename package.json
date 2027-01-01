@@ -4,12 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/tts-model.mjs && next build",
+    "build": "next build",
     "start": "next start",
     "clean": "node scripts/clean-transcript.mjs"
   },
   "dependencies": {
-    "@breezystack/lamejs": "^1.2.7",
     "@sparticuz/chromium": "^131.0.1",
     "@types/qrcode": "^1.5.6",
     "gray-matter": "^4.0.3",
@@ -18,10 +17,7 @@
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-markdown": "^9.0.1",
-    "sherpa-onnx-node": "^2.0.4",
-    "tar-stream": "^3.3.0",
-    "unbzip2-stream": "^1.4.3"
+    "react-markdown": "^9.0.1"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

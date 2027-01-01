@@ -1,5 +1,4 @@
 "use client";
-import { setVoiceKind, tts, voiceKind, type VoiceKind } from "@/lib/tts";
 import Icon from "@/components/Icon";
 import TabIcon from "./TabIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -46,8 +45,6 @@ export default function SermonReader({ content, summary, passage, title, lang = 
   const [rate, setRate] = useState(1);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceURI, setVoiceURI] = useState("");
-  const [kind, setKind] = useState<VoiceKind>("f"); // 여성 · 남성 · 휴대폰 목소리
-  useEffect(() => setKind(voiceKind()), []);
   const [supported, setSupported] = useState(true);
   const tok = useRef(0), pos = useRef({ b: 0, c: 0 }), rateRef = useRef(1), voiceRef = useRef("");
   rateRef.current = rate; voiceRef.current = voiceURI;
@@ -55,11 +52,11 @@ export default function SermonReader({ content, summary, passage, title, lang = 
   useEffect(() => {
     if (!("speechSynthesis" in window)) { setSupported(false); return; }
     const load = () => {
-      const ko = tts.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
+      const ko = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
       setVoices(ko); if (ko[0] && !voiceRef.current) setVoiceURI(ko[0].voiceURI);
     };
-    load(); tts.addEventListener("voiceschanged", load);
-    return () => { tts.removeEventListener("voiceschanged", load); tts.cancel(); };
+    load(); speechSynthesis.addEventListener("voiceschanged", load);
+    return () => { speechSynthesis.removeEventListener("voiceschanged", load); speechSynthesis.cancel(); };
   }, []);
   useEffect(() => { const r = Number(localStorage.getItem("rate")); if (r) setRate(r); const s = Number(localStorage.getItem("fs")); if (s) setSize(s); }, []);
   useEffect(() => { try { localStorage.setItem("rate", String(rate)); localStorage.setItem("fs", String(size)); } catch {} }, [rate, size]);
@@ -72,18 +69,17 @@ export default function SermonReader({ content, summary, passage, title, lang = 
     pos.current = { b, c }; setCur(b);
     const u = new SpeechSynthesisUtterance(list[c]);
     u.lang = lang === "en" ? "en-US" : "ko-KR"; u.rate = rateRef.current;
-    const v = tts.getVoices().find((x) => x.voiceURI === voiceRef.current); if (v) u.voice = v;
+    const v = speechSynthesis.getVoices().find((x) => x.voiceURI === voiceRef.current); if (v) u.voice = v;
     u.onend = () => { if (t === tok.current) run(b, c + 1, t); };
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled" && t === tok.current) setPlaying(false); };
-    tts.speak(u);
-    tts.ahead([...list.slice(c + 1), ...chunks.slice(b + 1, b + 7).flat()], u.lang);
+    speechSynthesis.speak(u);
   }, [blocks.length, chunks]);
 
   const start = useCallback((b: number, c = 0) => {
-    tok.current++; tts.cancel(); setListen(true); setPlaying(true);
+    tok.current++; speechSynthesis.cancel(); setListen(true); setPlaying(true);
     const t = tok.current; setTimeout(() => run(b, c, t), 60);
   }, [run]);
-  const pause = () => { tok.current++; tts.cancel(); setPlaying(false); };
+  const pause = () => { tok.current++; speechSynthesis.cancel(); setPlaying(false); };
   const toggle = () => (playing ? pause() : start(pos.current.b, pos.current.c));
   const jump = (d: number) => start(Math.min(Math.max(pos.current.b + d, 0), blocks.length - 1), 0);
   useBg(playing, { title: title ?? tr("설교", "Sermon"), sub: passage, play: () => start(pos.current.b, pos.current.c), pause, next: () => jump(1), prev: () => jump(-1), resume: () => start(pos.current.b, pos.current.c) });
@@ -148,16 +144,11 @@ export default function SermonReader({ content, summary, passage, title, lang = 
               <span>{rate.toFixed(2).replace(/0$/, "")}×</span>
               <button onClick={() => changeRate(1)} aria-label="빠르게">+</button>
             </div>
-            <select aria-label={tr("목소리", "Voice")} value={kind === "phone" ? voiceURI : kind} onChange={(e) => {
-              const v = e.target.value;
-              if (v === "f" || v === "m") { setKind(v); setVoiceKind(v); } else { setKind("phone"); setVoiceKind("phone"); setVoiceURI(v); voiceRef.current = v; }
-              if (playing) start(pos.current.b, pos.current.c);
-            }}>
-              <option value="f">{tr("여성 목소리", "Female")}</option><option value="m">{tr("남성 목소리", "Male")}</option>
-              <optgroup label={tr("휴대폰 목소리 (화면 끄면 멈춤)", "Phone voice (stops when screen is off)")}>
+            {voices.length > 1 && (
+              <select value={voiceURI} onChange={(e) => { setVoiceURI(e.target.value); voiceRef.current = e.target.value; if (playing) start(pos.current.b, pos.current.c); }}>
                 {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name.replace(/Microsoft |Google /, "").slice(0, 14)}</option>)}
-              </optgroup>
-            </select>
+              </select>
+            )}
             <span className="cnt">{cur + 1}/{blocks.length}</span>
             <button onClick={closePlayer} aria-label="닫기"><Icon name="close" /></button>
           </div>

@@ -1,5 +1,4 @@
 "use client";
-import { setVoiceKind, tts, voiceKind, type VoiceKind } from "@/lib/tts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
@@ -46,7 +45,7 @@ export type ListenHost = {
 };
 // 화면을 손으로(버튼으로) 넘겼을 때: 잠시 따라가지 않습니다.
 export const holdFollow = () => dispatchEvent(new Event("bible-hold"));
-const unlock = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; tts.speak(u); } catch {} };
+const unlock = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} };
 
 const row = (n: number) => document.querySelector<HTMLElement>(`.chap-row[data-v="${n}"]`);
 const topEdge = () => (document.querySelector(".chap-bar")?.getBoundingClientRect().bottom ?? 60);
@@ -77,7 +76,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
   const heard = useRef(new Set<number>());
   const napName = (m: number) => (E ? (m === 60 ? "1 hour" : `${m} min`) : m === 60 ? "1시간" : `${m}분`);
 
-  const cancel = () => { r.current.run++; clearTimeout(r.current.watch); if ("speechSynthesis" in window && (tts.speaking || tts.pending)) tts.cancel(); };
+  const cancel = () => { r.current.run++; clearTimeout(r.current.watch); if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
   // 읽는 동안 화면이 꺼지지 않게 합니다.
   const wake = (want: boolean) => {
     const c = r.current;
@@ -96,7 +95,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
       if (run !== r.current.run) return;
       if (j >= parts.length) { done(); return; }
       const part = parts[j++], u = new SpeechSynthesisUtterance(part.text);
-      const vs = tts.getVoices().filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith(part.lang));
+      const vs = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith(part.lang));
       const v = vs.find((x) => x.localService) ?? vs[0];
       if (v) u.voice = v;
       u.lang = v ? v.lang.replace("_", "-") : part.lang === "en" ? "en-US" : "ko-KR";
@@ -106,9 +105,8 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
       u.onerror = () => { if (run === r.current.run) pause(p.current.E ? "Stopped. Tap play to go on." : "멈췄어요. 재생을 누르면 이어서 읽어요."); };
       r.current.utt = u; // 읽는 도중 정리되어 끝 신호가 사라지는 것을 막음
       clearTimeout(r.current.watch);
-      r.current.watch = setTimeout(() => { if (run === r.current.run) pause(p.current.E ? "No sound. Try Chrome." : "음성이 나오지 않아요. Chrome에서 열어 보세요."); }, 45000); // 목소리를 만드는 시간까지 기다림
-      tts.speak(u);
-      tts.ahead([...parts.slice(j).map((x) => x.text), ...p.current.verses.slice(r.current.k + 1, r.current.k + 9).flatMap((x) => chunks(x.text))], u.lang);
+      r.current.watch = setTimeout(() => { if (run === r.current.run) pause(p.current.E ? "No sound. Try Chrome." : "음성이 나오지 않아요. Chrome에서 열어 보세요."); }, 7000);
+      speechSynthesis.speak(u);
     };
     step();
   }, [pause]);
@@ -135,7 +133,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
   const begin = useCallback((i: number) => {
     const E = p.current.E, c = r.current;
     if (!("speechSynthesis" in window)) { setInfo(E ? "Read-aloud is not supported here." : "이 브라우저는 읽어주기를 지원하지 않아요."); return; }
-    const busy = tts.speaking || tts.pending;
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
     cancel(); p.current.h.active(true); c.on = true; setOn(true); setInfo(""); napRun(true); wake(true);
     const run = c.run;
     if (busy) setTimeout(() => { if (run === c.run) speak(i, i === 0); }, 120); // 취소 직후 바로 읽으면 무시하는 브라우저가 있음
@@ -170,7 +168,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
 
   useEffect(() => {
     try { const v = Number(localStorage.getItem(RATE)); if (v >= 0.5 && v <= 2) { setRate(v); r.current.rate = v; } } catch {}
-    if ("speechSynthesis" in window) tts.getVoices();
+    if ("speechSynthesis" in window) speechSynthesis.getVoices();
     // 앞 장에서 이어 읽던 중이면 바로 시작
     if (resume?.id === id) { const n = resume.n; begin(Math.max(0, n ? p.current.verses.findIndex((v) => v.n === n) : 0)); }
     resume = null;
@@ -190,7 +188,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     addEventListener("bible-play", play);
     const vis = () => {
       if (document.visibilityState !== "visible" || !r.current.on) return;
-      wake(true); if (r.current.k >= 0 && !tts.speaking && !tts.pending) begin(r.current.k);
+      wake(true); if (r.current.k >= 0 && !speechSynthesis.speaking && !speechSynthesis.pending) begin(r.current.k);
     };
     const hide = () => { if (r.current.on) pause(); };
     addEventListener("touchmove", touch, { passive: true }); addEventListener("bible-hold", touch); addEventListener("wheel", touch, { passive: true });
@@ -211,16 +209,11 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     if (r.current.on && r.current.k >= 0) begin(r.current.k);
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [kind, setKind] = useState<VoiceKind>("f"); // 목소리
-  useEffect(() => setKind(voiceKind()), []);
-  const pickVoice = (v: VoiceKind) => { setKind(v); setVoiceKind(v); if (r.current.on && r.current.k >= 0) begin(r.current.k); };
   const left = Math.max(1, Math.ceil(napLeft() / 60000));
   return (
     <div className="dock">
       {menu && (
         <div className="nap-menu">
-          <p>{E ? "Voice" : "목소리"}{kind === "phone" && (E ? " · the phone voice stops when the screen is off" : " · 휴대폰 목소리는 화면을 끄면 멈춥니다")}</p>
-          <div className="nap-voice">{(["f", "m", "phone"] as const).map((v) => <button key={v} className={kind === v ? "on" : ""} onClick={() => pickVoice(v)}>{v === "f" ? (E ? "Female" : "여성") : v === "m" ? (E ? "Male" : "남성") : (E ? "Phone" : "휴대폰")}</button>)}</div>
           <p>{nap.min ? (E ? `${left} min left` : `${left}분 남았어요. 멈춰 둔 동안에는 줄지 않아요.`) : (E ? "Stop reading after" : "고른 시간만큼 읽고 저절로 멈춰요")}</p>
           <div>{MINS.map((m) => <button key={m} className={nap.min === m ? "on" : ""} onClick={() => setNap(m)}>{napName(m)}</button>)}{nap.min > 0 && <button onClick={() => setNap(0)}>{E ? "Off" : "끄기"}</button>}</div>
         </div>
@@ -230,7 +223,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
         <button onClick={back} disabled={!prev && k < 1} aria-label={E ? "Previous chapter" : "앞 장"}><Icon name="back" /></button>
         <button onClick={() => go(1)} disabled={!next} aria-label={E ? "Next chapter" : "다음 장"}><Icon name="forward" /></button>
         <span className="bp-info" aria-live="off">{info || (k >= 0 ? <button className="bp-mark" onClick={() => askMenu({ ch: chapter, n: verses[k].n })}><b>{label(verses[k]?.n)}</b>{E ? "Save · Share ›" : "저장·공유 ›"}</button> : <><b>{E ? "Listen" : "듣기"}</b>{version}</>)}</span>
-        <button className={`nap${nap.min ? " on" : ""}`} onClick={() => setMenu(!menu)} aria-label={E ? "Voice and sleep timer" : "목소리와 읽기 타이머"}>
+        <button className={`nap${nap.min ? " on" : ""}`} onClick={() => setMenu(!menu)} aria-label={E ? "Sleep timer" : "읽기 타이머"}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></svg>
           {nap.min > 0 && <small>{E ? `${left}m` : `${left}분`}</small>}
         </button>
