@@ -1,4 +1,5 @@
 "use client";
+import { tts } from "@/lib/tts";
 import { useEffect, useRef } from "react";
 
 // 화면을 꺼도 읽어 주기가 이어지게 돕습니다.
@@ -29,7 +30,7 @@ function start() {
   if (!hum) {
     hum = new Audio(humUrl()); hum.loop = true;
     // 읽는 목소리 때문에 잠깐 멈춰지면 다시 켭니다.
-    hum.addEventListener("pause", () => { if (want) setTimeout(() => { if (want) hum?.play().catch(() => {}); }, 1200); });
+    hum.addEventListener("pause", () => { if (want) setTimeout(() => { if (want && tts.speaking) hum?.play().catch(() => {}); }, 1200); });
   }
   hum.play().catch(() => {});
 }
@@ -46,7 +47,7 @@ export function useBg(on: boolean, info: Info) {
   useEffect(() => {
     if (!on) return;
     let t: ReturnType<typeof setTimeout>;
-    const f = () => { clearTimeout(t); if (document.visibilityState === "visible") t = setTimeout(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) r.current.resume?.(); }, 900); };
+    const f = () => { clearTimeout(t); if (document.visibilityState === "visible") t = setTimeout(() => { if (!tts.speaking && !tts.pending) r.current.resume?.(); }, 900); };
     document.addEventListener("visibilitychange", f);
     return () => { clearTimeout(t); document.removeEventListener("visibilitychange", f); };
   }, [on]);

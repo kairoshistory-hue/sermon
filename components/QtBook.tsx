@@ -1,4 +1,5 @@
 "use client";
+import { tts } from "@/lib/tts";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -207,12 +208,12 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
       lock.current = l; l.addEventListener("release", () => { if (lock.current === l) lock.current = null; });
     }).catch(() => {});
   }, []);
-  const stop = useCallback(() => { tok.current++; window.speechSynthesis?.cancel(); setOn(false); awake(false); }, [awake]);
+  const stop = useCallback(() => { tok.current++; tts.cancel(); setOn(false); awake(false); }, [awake]);
   useEffect(() => {
     const r = Number(localStorage.getItem("rate")); if (RATES.includes(r)) setRate(r);
     const v = () => { if (document.visibilityState === "visible" && playing.current) awake(true); };
     document.addEventListener("visibilitychange", v);
-    return () => { document.removeEventListener("visibilitychange", v); tok.current++; window.speechSynthesis?.cancel(); awake(false); };
+    return () => { document.removeEventListener("visibilitychange", v); tok.current++; tts.cancel(); awake(false); };
   }, [awake]);
   useEffect(() => { stop(); setUsed(false); mark(null); }, [E, stop, mark]);
 
@@ -253,14 +254,15 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
     mark(x); follow(d, i, x, parts.slice(0, c).join("").length / whole);
     const u = new SpeechSynthesisUtterance(parts[c]);
     u.lang = E ? "en-US" : "ko-KR"; u.rate = rr.current;
-    const v = speechSynthesis.getVoices().find((k) => k.lang.toLowerCase().startsWith(E ? "en" : "ko")); if (v) u.voice = v;
+    const v = tts.getVoices().find((k) => k.lang.toLowerCase().startsWith(E ? "en" : "ko")); if (v) u.voice = v;
     u.onend = () => run(d, i, c + 1, t);
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled" && t === tok.current) stop(); };
-    speechSynthesis.speak(u);
+    tts.speak(u);
+    tts.ahead([...parts.slice(c + 1), ...l.slice(i + 1, i + 7).flatMap((k) => chunk(textOf(k)))], u.lang);
   }, [follow, last, mark, open, root, show, stop]);
   const start = useCallback((d: number, i: number, c = 0) => {
     if (!("speechSynthesis" in window)) { setMsg(st.current.E ? "This browser does not support read-aloud." : "이 브라우저는 음성 읽기를 지원하지 않습니다."); return; }
-    tok.current++; speechSynthesis.cancel(); setMsg(""); setUsed(true); setOn(true); awake(true); hold.current = 0;
+    tok.current++; tts.cancel(); setMsg(""); setUsed(true); setOn(true); awake(true); hold.current = 0;
     const t = tok.current; setTimeout(() => run(d, i, c, t), 60);
   }, [awake, run]);
   const play = () => { if (!on && fr.current) leave(); if (on) { stop(); return; } if (used) { const p = pos.current; start(p.d, p.i, p.c); return; } start(spot.current.d, spot.current.i + (spot.current.o ? 1 : 0)); };

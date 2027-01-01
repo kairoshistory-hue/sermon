@@ -3,6 +3,7 @@ import Link from "next/link";
 import TabBar from "@/components/TabBar";
 import SwRegister from "@/components/SwRegister";
 import LangSwitch from "@/components/LangSwitch";
+import VoiceNote from "@/components/VoiceNote";
 import { getAllSermons } from "@/lib/sermons";
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="appbar"><Link href="/"><img src="/onnuri-logo.png" alt="Onnuri Church" height={26} /><span>Yongin Onnuri Church Sermon</span></Link><LangSwitch place="bar" /></header>
         <main>{children}</main>
         <TabBar latest={latest} />
+        <VoiceNote />
         <SwRegister />
       </body>
     </html>

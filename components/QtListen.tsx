@@ -1,4 +1,5 @@
 "use client";
+import { tts } from "@/lib/tts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import TabIcon from "./TabIcon";
@@ -32,11 +33,11 @@ export default function QtListen({ title, titleEn, sub }: { title: string; title
   useEffect(() => {
     if (!("speechSynthesis" in window)) setSupported(false);
     const r = Number(localStorage.getItem("rate")); if (r) setRate(r);
-    return () => { window.speechSynthesis?.cancel(); };
+    return () => { tts.cancel(); };
   }, []);
   useEffect(() => { try { localStorage.setItem("rate", String(rate)); } catch {} }, [rate]);
   // 언어를 바꾸면 읽기를 멈춥니다.
-  useEffect(() => { tok.current++; window.speechSynthesis?.cancel(); setPlaying(false); setListen(false); mark(-1); }, [lang]);
+  useEffect(() => { tok.current++; tts.cancel(); setPlaying(false); setListen(false); mark(-1); }, [lang]);
 
   const mark = (i: number) => els.current.forEach((e, k) => e.classList.toggle("speaking", k === i));
 
@@ -50,18 +51,19 @@ export default function QtListen({ title, titleEn, sub }: { title: string; title
     if (c === 0) list[b].scrollIntoView({ block: "center", behavior: "smooth" });
     const u = new SpeechSynthesisUtterance(parts[c]);
     u.lang = E ? "en-US" : "ko-KR"; u.rate = rateRef.current;
-    const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(E ? "en" : "ko")); if (v) u.voice = v;
+    const v = tts.getVoices().find((x) => x.lang.toLowerCase().startsWith(E ? "en" : "ko")); if (v) u.voice = v;
     u.onend = () => { if (t === tok.current) run(b, c + 1, t); };
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled" && t === tok.current) setPlaying(false); };
-    speechSynthesis.speak(u);
+    tts.speak(u);
+    tts.ahead([...parts.slice(c + 1), ...list.slice(b + 1, b + 7).flatMap((x) => chunk(textOf(x)))], u.lang);
   }, [E]);
 
   const start = useCallback((b: number, c = 0) => {
     els.current = collect(); setTotal(els.current.length);
-    tok.current++; speechSynthesis.cancel(); setListen(true); setPlaying(true);
+    tok.current++; tts.cancel(); setListen(true); setPlaying(true);
     const t = tok.current; setTimeout(() => run(b, c, t), 60);
   }, [run]);
-  const pause = () => { tok.current++; speechSynthesis.cancel(); setPlaying(false); };
+  const pause = () => { tok.current++; tts.cancel(); setPlaying(false); };
   const close = () => { pause(); setListen(false); mark(-1); };
   const jump = (d: number) => start(Math.min(Math.max(pos.current.b + d, 0), Math.max(els.current.length - 1, 0)));
   useBg(playing, { title: (E && titleEn) || title, sub, play: () => start(pos.current.b, pos.current.c), pause, next: () => jump(1), prev: () => jump(-1), resume: () => start(pos.current.b, pos.current.c) });

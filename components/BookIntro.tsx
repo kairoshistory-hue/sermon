@@ -1,4 +1,5 @@
 "use client";
+import { tts } from "@/lib/tts";
 import { useState } from "react";
 import Link from "next/link";
 import Sheet from "./Sheet";
@@ -47,7 +48,7 @@ export function BookIntroBody({ info, showNow = true, expand = false }: { info: 
         </div>
       )}
       {videos.map(([id, label, len]) => (
-        <button key={id} className="intro-video" onClick={() => { window.speechSynthesis?.cancel(); setVideo(id); }}>
+        <button key={id} className="intro-video" onClick={() => { tts.cancel(); setVideo(id); }}>
           <svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#D8232A" /><path d="M11 5.5v9l8-4.5z" fill="#fff" /></svg>
           <span>{label ? `${label} ` : ""}개요 영상 보기</span><small>{len}</small>
         </button>

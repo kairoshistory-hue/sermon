@@ -1,4 +1,5 @@
 "use client";
+import { tts } from "@/lib/tts";
 import { useEffect, useState } from "react";
 
 export type Lang = "ko" | "en";
@@ -12,7 +13,7 @@ export function setLang(l: Lang) {
   const h = document.documentElement;
   if (l === "en") h.dataset.lang = "en"; else delete h.dataset.lang;
   h.lang = l;
-  window.speechSynthesis?.cancel();
+  tts.cancel();
   window.dispatchEvent(new Event("langchange"));
 }
 export function useLang(): Lang {
