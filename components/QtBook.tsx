@@ -8,6 +8,7 @@ import { mdEn, mdKo } from "./qtMd";
 import { useLang } from "@/lib/lang";
 import { bookNameEn, passageEn } from "@/lib/i18n";
 import { useBiblePrefs } from "@/lib/biblePrefs";
+import { useBg } from "@/lib/bg";
 import { loadBible } from "@/lib/bibleClient";
 import { blocksOf, chunk, textOf } from "@/lib/qtSpeech";
 import { loadQtSpot, saveQtSpot } from "@/lib/qtSpot";
@@ -275,6 +276,8 @@ export default function QtBook({ code, book, unit, days }: { code: number; book:
     try { localStorage.setItem("rate", String(n)); } catch {}
     if (on) { const p = pos.current; start(p.d, p.i, p.c); }
   };
+  const again = () => { const q = pos.current; start(q.d, q.i, q.c); };
+  useBg(on, { title: E && days[rd].en ? days[rd].en!.title : days[rd].title, sub: days[rd].passage, play: again, pause: stop, next: () => jump(1), prev: () => jump(-1), resume: again });
   const quit = () => { stop(); setUsed(false); mark(null); };
 
   const tx = useRef({ x: 0, y: 0 }), swiped = useRef(false);

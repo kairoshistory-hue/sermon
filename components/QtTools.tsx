@@ -33,7 +33,7 @@ export default function QtTools({ passage, reading, date, link }: { passage: str
     <>
       <div className="hero-row">
         <button className="pbtn" onClick={() => setOpen(true)}><span><Icon name="book" /> <T ko={passage} en={passageEn(passage)} /></span><i><T ko="본문 보기" en="Read" /></i></button>
-        <QtListen />
+        <QtListen title={passage} titleEn={passageEn(passage)} sub="큐티 · QT" />
         {link && <a className="yt" href={href} {...(href === link ? { target: "_blank", rel: "noreferrer" } : {})}><Icon name="link" /> {href === link ? <T ko="두플러스 원문" en="Full text" /> : <T ko="두플러스 앱 열기 (스토어 경유)" en="Open Duplus app" />}</a>}
       </div>
       {reading && reading.length > 0 && (

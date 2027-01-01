@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
+import { useBg } from "@/lib/bg";
 import { askMenu } from "./VerseMenu";
 
 // 성경 장 읽어 주기 (성경읽기 앱과 같은 방식)
@@ -162,6 +163,7 @@ export default function BibleListen({ id, verses, voice, title, version, prev, n
     setRate(n); r.current.rate = n; try { localStorage.setItem(RATE, String(n)); } catch {}
     if (r.current.on && r.current.k >= 0) begin(r.current.k); // 지금 절부터 새 속도로
   };
+  useBg(on, { title, sub: version, play: () => { if (!r.current.on) begin(Math.max(0, r.current.k)); }, pause: () => pause(E ? "Paused" : "멈췄어요"), next: next ? () => go(1) : undefined, prev: prev ? () => go(-1) : undefined });
   const setNap = (m: number) => { nap.min = m; nap.left = m * 60000; nap.at = 0; napRun(r.current.on); setMenu(false); tick((x) => x + 1); if (!r.current.on) setInfo(m ? (E ? `Plays for ${napName(m)}` : `재생을 누르면 ${napName(m)} 동안 읽어요`) : ""); };
 
   useEffect(() => {

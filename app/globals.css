@@ -977,3 +977,11 @@ html[data-lang=en] .tabbar a{font-size:.62rem;letter-spacing:-.02em}
 .pray-src{margin:10px 0 0;text-align:left;font-size:.9rem;line-height:1.6}.pray-src a{color:var(--acc);font-weight:600;white-space:nowrap}
 .pray-note{margin:10px 0 0;text-align:left;font-size:.84rem;line-height:1.6;color:var(--mut)}
 .pray-tone{display:flex;margin:10px 0 0}.pray-tone button{flex:1;min-height:42px}
+.pray-video[hidden]{display:none}
+.pray-src2{margin:0 0 14px}
+.pray-mine{margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:14px;text-align:left}
+.pray-mine b{display:block;overflow-wrap:anywhere}.pray-mine p{margin:5px 0 0;font-size:.86rem;line-height:1.6;color:var(--mut)}
+.pray-mine div{display:flex;gap:8px;margin-top:11px}
+.pray-file,.pray-mine button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--acc);font:600 .92rem var(--sans);cursor:pointer}
+.pray-mine button{background:none;color:var(--mut)}
+.pray-file input{position:absolute;width:1px;height:1px;opacity:0}

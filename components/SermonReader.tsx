@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import { summarize } from "@/lib/summarize";
 import BiblePanel from "./BiblePanel";
 import Sheet from "./Sheet";
+import { useBg } from "@/lib/bg";
 import { copyText, mdToPlain, shareText, TOAST } from "@/lib/share";
 
 const RATES = [0.7, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
@@ -81,6 +82,7 @@ export default function SermonReader({ content, summary, passage, title, lang = 
   const pause = () => { tok.current++; speechSynthesis.cancel(); setPlaying(false); };
   const toggle = () => (playing ? pause() : start(pos.current.b, pos.current.c));
   const jump = (d: number) => start(Math.min(Math.max(pos.current.b + d, 0), blocks.length - 1), 0);
+  useBg(playing, { title: title ?? tr("설교", "Sermon"), sub: passage, play: () => start(pos.current.b, pos.current.c), pause, next: () => jump(1), prev: () => jump(-1), resume: () => start(pos.current.b, pos.current.c) });
   const closePlayer = () => { pause(); setListen(false); };
   const changeRate = (d: number) => {
     const i = Math.min(Math.max(RATES.indexOf(rate) + d, 0), RATES.length - 1); setRate(RATES[i]);

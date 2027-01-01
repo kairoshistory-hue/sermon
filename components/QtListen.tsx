@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import TabIcon from "./TabIcon";
 import { useLang } from "@/lib/lang";
+import { useBg } from "@/lib/bg";
 import { blocksOf, chunk, textOf } from "@/lib/qtSpeech";
 
 // 큐티 본문 읽어 주기(설교 '듣기'와 같은 방식).
@@ -16,7 +17,7 @@ function collect(): HTMLElement[] {
   return body ? blocksOf(body).filter((e) => e.innerText.trim()) : [];
 }
 
-export default function QtListen() {
+export default function QtListen({ title, titleEn, sub }: { title: string; titleEn?: string; sub?: string }) {
   const lang = useLang();
   const E = lang === "en";
   const [supported, setSupported] = useState(true);
@@ -63,6 +64,7 @@ export default function QtListen() {
   const pause = () => { tok.current++; speechSynthesis.cancel(); setPlaying(false); };
   const close = () => { pause(); setListen(false); mark(-1); };
   const jump = (d: number) => start(Math.min(Math.max(pos.current.b + d, 0), Math.max(els.current.length - 1, 0)));
+  useBg(playing, { title: (E && titleEn) || title, sub, play: () => start(pos.current.b, pos.current.c), pause, next: () => jump(1), prev: () => jump(-1), resume: () => start(pos.current.b, pos.current.c) });
   const changeRate = (d: number) => {
     const i = Math.min(Math.max(RATES.indexOf(rate) + d, 0), RATES.length - 1); setRate(RATES[i]);
     rateRef.current = RATES[i]; if (playing) start(pos.current.b, pos.current.c);
