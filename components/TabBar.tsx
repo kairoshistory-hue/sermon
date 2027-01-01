@@ -11,6 +11,7 @@ export default function TabBar({ latest }: { latest?: string }) {
   const tabs = [
     { href: "/", icon: "sermon" as const, label: E ? "Sermons" : "설교", on: p === "/" || p.startsWith("/church/yongin") },
     { href: "/qt", icon: "qt" as const, label: E ? "QT" : "큐티", on: p.startsWith("/qt") },
+    { href: "/prayer", icon: "prayer" as const, label: E ? "Prayer" : "기도", on: p === "/prayer" },
     { href: "/bible", icon: "bible" as const, label: E ? "Bible" : "성경", on: p.startsWith("/bible") },
     { href: "/search", icon: "search" as const, label: E ? "Search" : "찾기", on: p === "/search" },
     ...(latest ? [{ href: `/sermons/${latest}`, icon: "latest" as const, label: E ? "Latest" : "최신", on: false }] : []),

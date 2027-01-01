@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadYT } from "@/lib/yt";
 
 // 큐티 알람: 자기 전에 '알람 켜기'를 한 번 누르면, 화면을 어둡게 켠 채 기다렸다가
 // 정한 시각에 그날의 생명의 삶 영상을 탭 스피커로 재생합니다. (PC·승인 필요 없음)
-declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
 
 type Today = { ok: boolean; date?: string; title?: string; passage?: string; speaker?: string; video?: string };
 const KEY = "qt-alarm-time";
@@ -18,19 +18,6 @@ function nextFire(time: string, from = new Date()) {
   t.setHours(h, m, 0, 0);
   if (t.getTime() <= from.getTime()) t.setDate(t.getDate() + 1);
   return t;
-}
-
-function loadYT(): Promise<any> {
-  return new Promise((res) => {
-    if (window.YT?.Player) return res(window.YT);
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT); };
-    if (!document.getElementById("yt-api")) {
-      const s = document.createElement("script");
-      s.id = "yt-api"; s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
-    }
-  });
 }
 
 export default function QtAlarm() {
